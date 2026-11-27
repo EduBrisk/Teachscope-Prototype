@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TeachScope360 – FRS prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7f9;--surface:#ffffff;--surface2:#f1f3f6;--line:#e3e6eb;--line2:#d0d5dc;
+  --ink:#141a24;--ink2:#4b5565;--ink3:#7a8494;
+  --navy:#0f1b2d;--navyink:#ffffff;--brand:#2155d6;--brandsoft:#e8eefc;
+  --d1:#2155d6;--d1s:#e8eefc;--d2:#13895a;--d2s:#e3f4ec;--d3:#c26a00;--d3s:#fcf0df;
+  --r-o:#0f7a43;--r-vg:#22a35f;--r-g:#2f6fe0;--r-a:#e0a100;--r-w:#e5622a;--r-vw:#b42318;--r-no:#8a94a3;
+  --warn:#fff6e0;--warnline:#f1d48a;--danger:#d92d20;--ok:#13895a;
+  --frs:#7c3aed;--frssoft:#f1eafe;
+  color-scheme:light;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141b;--surface:#171d26;--surface2:#1e2530;--line:#2a3240;--line2:#3a4352;
+  --ink:#e8ecf2;--ink2:#b3bccb;--ink3:#8691a3;--navy:#e8ecf2;--navyink:#0f141b;--brand:#7aa2ff;--brandsoft:#1c2840;
+  --d1:#7aa2ff;--d1s:#1c2840;--d2:#4fd08f;--d2s:#173226;--d3:#f0a650;--d3s:#33270f;
+  --warn:#2d2510;--warnline:#6b5617;--frs:#b794ff;--frssoft:#2a1f45;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141b;--surface:#171d26;--surface2:#1e2530;--line:#2a3240;--line2:#3a4352;
+  --ink:#e8ecf2;--ink2:#b3bccb;--ink3:#8691a3;--navy:#e8ecf2;--navyink:#0f141b;--brand:#7aa2ff;--brandsoft:#1c2840;
+  --d1:#7aa2ff;--d1s:#1c2840;--d2:#4fd08f;--d2s:#173226;--d3:#f0a650;--d3s:#33270f;
+  --warn:#2d2510;--warnline:#6b5617;--frs:#b794ff;--frssoft:#2a1f45;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 150px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--brand)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--surface)}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:1180px;margin:0 auto;padding:10px 20px 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{font-weight:700;color:var(--brand);font-size:17px;letter-spacing:-.01em}
+.portal{font-size:12px;color:var(--ink2);border-left:1px solid var(--line);padding-left:12px}
+.switch{font-size:12px;background:none;border:0;color:var(--brand);cursor:pointer;padding:2px 4px}
+.top .sp{flex:1}
+.tog{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);cursor:pointer;user-select:none}
+.tog input{accent-color:var(--frs)}
+.nav{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:2px;overflow-x:auto}
+.nav button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 10px 9px;font-size:13px;color:var(--ink2);cursor:pointer;white-space:nowrap}
+.nav button.on{color:var(--ink);border-bottom-color:var(--navy);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+h1{font-size:24px;line-height:1.25;margin:0 0 2px;letter-spacing:-.015em}
+h2{font-size:16px;margin:0 0 4px}
+h3{font-size:14px;margin:0 0 4px}
+.sub{color:var(--ink2);margin:0 0 18px;font-size:13px}
+.muted{color:var(--ink3);font-size:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.stack>*+*{margin-top:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:760px){.grid2,.grid4{grid-template-columns:1fr}}
+label.f{display:block;font-size:12.5px;font-weight:600;margin-bottom:5px}
+label.f .req{color:var(--danger)}
+.inp,select.inp,textarea.inp{width:100%;background:var(--surface);border:1px solid var(--line2);border-radius:7px;padding:8px 10px;min-height:38px}
+textarea.inp{min-height:70px;resize:vertical}
+.inp[disabled]{background:var(--surface2);color:var(--ink3)}
+.inp.err{border-color:var(--danger)}
+.errt{color:var(--danger);font-size:12px;margin-top:3px}
+.hint{font-size:12px;color:var(--ink3);margin-top:4px}
+.btn{border:1px solid var(--line2);background:var(--surface);border-radius:7px;padding:7px 13px;cursor:pointer;font-size:13px;font-weight:500;white-space:nowrap}
+.btn:hover{background:var(--surface2)}
+.btn.pri{background:var(--navy);color:var(--navyink);border-color:var(--navy)}
+.btn.pri:hover{opacity:.9}
+.btn.red{background:var(--danger);border-color:var(--danger);color:#fff}
+.btn.sm{padding:4px 9px;font-size:12px}
+.btn.ghost{border-color:transparent;background:none}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;padding:2px;background:var(--surface2);flex-wrap:wrap}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:6px;font-size:12.5px;cursor:pointer;color:var(--ink2)}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line2)}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:999px;padding:2px 9px;font-size:12px;background:var(--surface)}
+.pill{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:2px 7px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:500;color:var(--ink3);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}
+.tw{overflow-x:auto}
+.stat .n{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.notice{background:var(--warn);border:1px solid var(--warnline);border-radius:8px;padding:10px 12px;font-size:12.5px}
+
+/* FRS markers */
+.frs{display:none;background:var(--frs);color:#fff;font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:2px;cursor:help;line-height:1.5}
+body.showfrs .frs{display:inline-block}
+body.showfrs .frsbox{box-shadow:0 0 0 2px var(--frs);border-radius:8px}
+
+/* stage band */
+.band{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--toph,96px));z-index:30;background:var(--navy);color:var(--navyink);border-radius:10px;margin-bottom:16px}
+.band-in{display:flex;align-items:stretch;overflow-x:auto;padding:6px}
+.step{position:relative;flex:0 0 auto;display:flex;flex-direction:column;justify-content:center;padding:7px 12px;border-radius:7px;cursor:pointer;background:none;border:0;color:inherit;text-align:left;min-width:max-content}
+.step:hover{background:rgba(127,127,127,.18)}
+.step.on{background:var(--surface);color:var(--ink)}
+.step .t{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.step .num{font-size:11px;opacity:.65;font-weight:500}
+.step .cnt{font-size:11px;font-weight:500;opacity:.75}
+.step .car{font-size:10px;opacity:.75;padding:0 2px;border-radius:3px}
+.step .car:hover{background:rgba(127,127,127,.3)}
+.dots{display:flex;gap:7px;margin-top:6px;padding-left:1px}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(160,170,185,.45);border:0;padding:0;cursor:pointer;position:relative}
+.dot.done{background:var(--r-vg)}.dot.sk{background:var(--r-no)}.dot.cur{box-shadow:0 0 0 2px var(--brand)}
+.tip{display:none}
+#ftip{position:fixed;background:var(--ink);color:var(--surface);font-size:12px;font-weight:500;padding:5px 9px;border-radius:6px;white-space:nowrap;pointer-events:none;z-index:95;display:none;max-width:90vw}
+.bandact{display:flex;gap:6px;align-items:center;padding:0 6px 0 10px;margin-left:auto}
+.bandact .btn{background:transparent;color:inherit;border-color:rgba(160,170,185,.5)}
+.dd{position:fixed;z-index:70;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;min-width:280px;max-height:60vh;overflow:auto}
+.dd button{display:flex;gap:8px;width:100%;text-align:left;background:none;border:0;padding:6px 8px;border-radius:6px;cursor:pointer;font-size:13px;align-items:center}
+.dd button:hover{background:var(--surface2)}
+.dd .code{font-size:11px;color:var(--ink3);width:46px;flex:none}
+
+/* parameter card */
+.pcard{border-left:3px solid var(--dc,var(--brand))}
+.pcode{font-size:11px;font-weight:600;color:var(--dc);background:var(--ds);border-radius:5px;padding:2px 7px}
+.look{font-size:13px;color:var(--ink2);margin:4px 0 12px;max-width:80ch}
+.rates{display:flex;flex-wrap:wrap;gap:6px}
+.rate{border:1px solid var(--line2);background:var(--surface);border-radius:7px;padding:6px 11px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.rate i{width:9px;height:9px;border-radius:50%;background:var(--rc)}
+.rate.on{background:var(--rc);border-color:var(--rc);color:#fff}
+.rate.on i{background:#fff}
+.desc{margin-top:10px;background:var(--surface2);border-radius:8px;padding:10px 12px;font-size:13px;max-width:90ch}
+.desc b{font-weight:600}
+.evi{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.focus{background:var(--frssoft);color:var(--frs)}
+
+/* toast / modal */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--surface);padding:11px 16px;border-radius:9px;font-size:13.5px;opacity:0;transition:.2s;z-index:90;max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.mask{position:fixed;inset:0;background:rgba(10,14,20,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--surface);border-radius:12px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px;border:1px solid var(--line)}
+.modal.wide{max-width:960px}
+
+/* phase definer */
+.gchips{display:grid;grid-template-columns:repeat(7,minmax(52px,1fr));gap:6px}
+.gch{border:1px solid var(--line2);background:var(--surface);border-radius:6px;padding:6px 0;font-size:12px;cursor:pointer;text-align:center}
+.gch.on{background:var(--d2s);border-color:var(--d2);color:var(--d2);font-weight:600}
+.phase{display:grid;grid-template-columns:200px 70px 1fr 110px;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+@media (max-width:900px){.phase{grid-template-columns:1fr}}
+
+/* analytics */
+.hm{border-collapse:separate;border-spacing:2px}
+.hm td,.hm th{border:0;padding:0}
+.hm th{font-size:10px;text-align:center;color:var(--ink3);padding:2px}
+.hm td.c{width:26px;height:22px;border-radius:3px}
+.hm td.nm{font-size:12px;padding-right:10px;white-space:nowrap}
+.hm td.ov{font-size:12px;font-weight:600;padding:0 8px;text-align:right}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pcell{border-radius:8px;padding:10px;color:#fff}
+.pcell .v{font-size:18px;font-weight:700}
+.bar{display:flex;height:16px;border-radius:4px;overflow:hidden;min-width:200px;background:var(--surface2)}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--ink2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;overflow-x:auto}
+.tabs button{background:none;border:0;padding:9px 12px;cursor:pointer;color:var(--ink2);border-bottom:2px solid transparent;font-size:13px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--navy);font-weight:600}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,100vw);background:var(--surface);border-left:1px solid var(--line);z-index:85;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:-10px 0 30px rgba(0,0,0,.12)}
+.chg{padding:10px 0;border-bottom:1px solid var(--line)}
+.chg .k{display:inline-block;min-width:30px;background:var(--frs);color:#fff;border-radius:4px;font-size:11px;font-weight:700;text-align:center;padding:1px 4px;margin-right:8px}
+@media print{.top,.band,.tabs,.seg,.frs,[data-fb],.btn,label.f{display:none!important}body *{visibility:hidden}#fbReport,#fbReport *{visibility:visible}#fbReport{position:absolute;left:0;top:0;width:100%;border:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="ftip" role="tooltip"></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+const DATA = {"heat": {"c1": [["Anita Tuteja", 2, 75], ["Asmaa Rashad Salem", 1, 74], ["Attiya Fatima", 1, 84], ["Bahaaeldin Mohamed", 1, 74], ["Bala Sankari", 2, 78], ["Bindhya Biju", 1, 89], ["Digna James", 1, 85], ["Gulafrose Karim Khan", 1, 81], ["Jaansabha Khan", 1, 82], ["Jyoti Poojary", 1, 75], ["Kisa Batool", 1, 76], ["Mona Mohamed Awad", 1, 72], ["Nadia Aoukar", 1, 76], ["Nihad Ahmed", 1, 72], ["Prakash Peter", 2, 70], ["Salihath Noushad", 1, 74], ["Shahnuma Khan", 1, 83], ["Shifa Kazi", 1, 76], ["Sruthi Pushparaj", 1, 75], ["Walid Ahmed Mohammed", 1, 74]], "c2": [["Adhira Vini", 1, 83], ["Amal Mahmoud Elbary", 1, 76], ["Asmita Karumathil Sidharthan", 1, 77], ["Athulya Dileep", 1, 74], ["Baina Abdul Basheer", 1, 67], ["Benaifer Kolah", 1, 80], ["Carol Chitale", 1, 86], ["Cathrine Master", 1, 89], ["Cok Kunhimohammed", 1, 86], ["Divya Kunnathodiyil", 1, 86], ["Ila Bahl", 1, 85], ["Ishrath Nowsheer", 2, 74], ["Jackline Britto", 1, 85], ["Madhavi Chalumuri", 1, 76], ["Mehnaz Amreen", 1, 79], ["Nikhat Unnisa", 2, 83], ["PAPRI PAUL", 1, 65], ["Pragati Gadgoli", 2, 83], ["Radhika Ravindran", 1, 80], ["Resme Haris", 1, 79], ["Saima Naureen", 1, 75], ["Sammit Sanjay Nikte", 2, 73], ["Savitha Sunil", 2, 71], ["Shajina Ranjith", 1, 82], ["somaya ismail elnashar", 1, 75], ["Sreevidya Rajeev", 1, 76], ["Taheseen Shaikh", 1, 77], ["Vandhana Peeto", 1, 69]], "c3": [["Bhavisha Dedhia", 1, 70], ["Binol George", 1, 84], ["Hamda Almansoori", 1, 75], ["Jyoti Poojary", 1, 87], ["Lopamudra Dutta", 1, 85], ["Moza Almansoori", 1, 75], ["Nisha Gupta", 1, 84], ["PAPRI PAUL", 1, 73], ["Radhika Sandesh Mahadik", 1, 87], ["Reshma Shaik", 2, 82], ["Rhea Fernandes", 1, 85], ["Sakina Godhrawala", 1, 77], ["Sameena Parveen", 1, 79], ["VaraKumari Perimi", 1, 76], ["Yukti Dhawan", 1, 79]], "all": [["Adhira Vini", 1, 83], ["Amal Mahmoud Elbary", 1, 76], ["Anita Tuteja", 2, 75], ["Asmaa Rashad Salem", 1, 74], ["Asmita Karumathil Sidharthan", 1, 77], ["Athulya Dileep", 1, 74], ["Attiya Fatima", 1, 84], ["Bahaaeldin Mohamed", 1, 74], ["Baina Abdul Basheer", 1, 67], ["Bala Sankari", 2, 78], ["Benaifer Kolah", 1, 80], ["Bhavisha Dedhia", 1, 70], ["Bindhya Biju", 1, 89], ["Binol George", 1, 84], ["Carol Chitale", 1, 86], ["Cathrine Master", 1, 89], ["Cok Kunhimohammed", 1, 86], ["Digna James", 1, 85], ["Divya Kunnathodiyil", 1, 86], ["Gulafrose Karim Khan", 1, 81], ["Hamda Almansoori", 1, 75], ["Ila Bahl", 1, 85], ["Ishrath Nowsheer", 2, 74], ["Jaansabha Khan", 1, 82], ["Jackline Britto", 1, 85], ["Jyoti Poojary", 2, 87], ["Kisa Batool", 1, 76], ["Lopamudra Dutta", 1, 85], ["Madhavi Chalumuri", 1, 76], ["Mehnaz Amreen", 1, 79], ["Mona Mohamed Awad", 1, 72], ["Moza Almansoori", 1, 75], ["Nadia Aoukar", 1, 76], ["Neeraj Bala", 1, 71], ["Nihad Ahmed", 1, 72], ["Nikhat Unnisa", 2, 83], ["Nisha Gupta", 1, 84], ["PAPRI PAUL", 2, 65], ["Pragati Gadgoli", 2, 83], ["Prakash Peter", 2, 70], ["Radhika Ravindran", 1, 80], ["Radhika Sandesh Mahadik", 1, 87], ["Reshma Shaik", 2, 82], ["Resme Haris", 1, 79], ["Rhea Fernandes", 1, 85], ["Saima Naureen", 1, 75], ["Sakina Godhrawala", 1, 77], ["Salihath Noushad", 1, 74], ["Sameena Parveen", 1, 79], ["Sammit Sanjay Nikte", 2, 73], ["Savitha Sunil", 2, 71], ["Shahnuma Khan", 1, 83], ["Shajina Ranjith", 1, 82], ["Shifa Kazi", 1, 76], ["somaya ismail elnashar", 1, 75], ["Sreevidya Rajeev", 1, 76], ["Sruthi Pushparaj", 1, 75], ["Taheseen Shaikh", 1, 77], ["Vandhana Peeto", 1, 69], ["VaraKumari Perimi", 1, 76], ["Walid Ahmed Mohammed", 1, 74], ["Yukti Dhawan", 1, 79]]}, "param": {"all": {"D1-P01": [82.9, 62, 62], "D1-P02": [82.1, 62, 62], "D1-P03": [84.3, 62, 62], "D2-P01": [84.0, 62, 62], "D2-P02": [82.5, 62, 62], "D2-P03": [85.1, 62, 62], "D2-P04": [85.0, 62, 62], "D2-P05": [80.1, 62, 62], "D2-P06": [83.8, 62, 62], "D2-P07": [81.9, 62, 62], "D2-P08": [74.5, 60, 62], "D2-P09": [87.1, 61, 62], "D2-P10": [84.9, 62, 62], "D2-P11": [80.5, 62, 62], "D2-P12": [79.9, 62, 62], "D2-P13": [80.4, 62, 62], "D2-P14": [78.8, 62, 62], "D2-P15": [81.6, 62, 62], "D2-P16": [84.2, 62, 62], "D3-P01": [82.8, 62, 62], "D3-P02": [82.0, 62, 62], "D3-P03": [87.3, 62, 62], "D3-P04": [83.9, 62, 62], "D3-P05": [78.9, 62, 62], "D3-P06": [83.1, 59, 62]}, "c1": {"D1-P01": [82.1, 20, 20], "D1-P02": [81.7, 20, 20], "D1-P03": [82.1, 20, 20], "D2-P01": [80.8, 20, 20], "D2-P02": [83.2, 20, 20], "D2-P03": [83.8, 20, 20], "D2-P04": [84.2, 20, 20], "D2-P05": [77.8, 20, 20], "D2-P06": [82.1, 20, 20], "D2-P07": [80.1, 20, 20], "D2-P08": [75.4, 20, 20], "D2-P09": [86.3, 20, 20], "D2-P10": [83.7, 20, 20], "D2-P11": [79.2, 20, 20], "D2-P12": [80.7, 20, 20], "D2-P13": [79.2, 20, 20], "D2-P14": [78.3, 20, 20], "D2-P15": [79.6, 20, 20], "D2-P16": [83.2, 20, 20], "D3-P01": [82.6, 20, 20], "D3-P02": [81.2, 20, 20], "D3-P03": [86.8, 20, 20], "D3-P04": [82.7, 20, 20], "D3-P05": [75.5, 20, 20], "D3-P06": [82.2, 20, 20]}, "c2": {"D1-P01": [82.8, 28, 28], "D1-P02": [81.0, 28, 28], "D1-P03": [83.2, 28, 28], "D2-P01": [86.1, 28, 28], "D2-P02": [82.2, 28, 28], "D2-P03": [84.7, 28, 28], "D2-P04": [85.3, 28, 28], "D2-P05": [79.6, 28, 28], "D2-P06": [84.0, 28, 28], "D2-P07": [82.4, 28, 28], "D2-P08": [75.0, 28, 28], "D2-P09": [87.3, 28, 28], "D2-P10": [85.7, 28, 28], "D2-P11": [81.1, 28, 28], "D2-P12": [79.6, 28, 28], "D2-P13": [78.0, 28, 28], "D2-P14": [76.8, 28, 28], "D2-P15": [81.4, 28, 28], "D2-P16": [84.7, 28, 28], "D3-P01": [81.7, 28, 28], "D3-P02": [83.2, 28, 28], "D3-P03": [87.2, 28, 28], "D3-P04": [84.6, 28, 28], "D3-P05": [79.5, 28, 28], "D3-P06": [82.8, 28, 28]}, "c3": {"D1-P01": [84.0, 15, 15], "D1-P02": [84.6, 15, 15], "D1-P03": [88.8, 15, 15], "D2-P01": [84.1, 15, 15], "D2-P02": [83.3, 15, 15], "D2-P03": [87.4, 15, 15], "D2-P04": [85.5, 15, 15], "D2-P05": [84.0, 15, 15], "D2-P06": [86.0, 15, 15], "D2-P07": [82.0, 15, 15], "D2-P08": [72.6, 13, 15], "D2-P09": [88.0, 14, 15], "D2-P10": [85.3, 15, 15], "D2-P11": [82.6, 15, 15], "D2-P12": [80.6, 15, 15], "D2-P13": [85.3, 15, 15], "D2-P14": [83.3, 15, 15], "D2-P15": [84.6, 15, 15], "D2-P16": [84.6, 15, 15], "D3-P01": [84.6, 15, 15], "D3-P02": [80.6, 15, 15], "D3-P03": [88.1, 15, 15], "D3-P04": [84.0, 15, 15], "D3-P05": [81.2, 15, 15], "D3-P06": [85.1, 12, 15]}}, "dist": {"all": {"D1-P01": [1, 25, 34, 2, 0, 0], "D1-P02": [1, 22, 36, 3, 0, 0], "D1-P03": [4, 27, 29, 2, 0, 0], "D2-P01": [8, 23, 27, 3, 1, 0], "D2-P02": [3, 24, 30, 5, 0, 0], "D2-P03": [5, 30, 25, 2, 0, 0], "D2-P04": [6, 27, 27, 2, 0, 0], "D2-P05": [4, 15, 34, 9, 0, 0], "D2-P06": [6, 20, 34, 2, 0, 0], "D2-P07": [1, 21, 37, 3, 0, 0], "D2-P08": [5, 5, 33, 12, 5, 2], "D2-P09": [11, 27, 22, 1, 0, 1], "D2-P10": [3, 29, 30, 0, 0, 0], "D2-P11": [0, 22, 33, 7, 0, 0], "D2-P12": [0, 22, 33, 5, 2, 0], "D2-P13": [4, 19, 31, 6, 2, 0], "D2-P14": [3, 15, 33, 10, 1, 0], "D2-P15": [0, 21, 38, 3, 0, 0], "D2-P16": [4, 25, 32, 1, 0, 0], "D3-P01": [1, 24, 35, 2, 0, 0], "D3-P02": [0, 25, 33, 4, 0, 0], "D3-P03": [7, 35, 20, 0, 0, 0], "D3-P04": [3, 27, 30, 2, 0, 0], "D3-P05": [2, 14, 36, 10, 0, 0], "D3-P06": [2, 23, 32, 2, 0, 3]}, "c1": {"D1-P01": [0, 6, 14, 0, 0, 0], "D1-P02": [1, 5, 13, 1, 0, 0], "D1-P03": [0, 6, 14, 0, 0, 0], "D2-P01": [1, 7, 10, 1, 1, 0], "D2-P02": [1, 6, 13, 0, 0, 0], "D2-P03": [1, 9, 9, 1, 0, 0], "D2-P04": [0, 10, 10, 0, 0, 0], "D2-P05": [1, 3, 12, 4, 0, 0], "D2-P06": [1, 4, 15, 0, 0, 0], "D2-P07": [1, 2, 16, 1, 0, 0], "D2-P08": [2, 2, 10, 5, 1, 0], "D2-P09": [2, 10, 8, 0, 0, 0], "D2-P10": [0, 9, 11, 0, 0, 0], "D2-P11": [0, 4, 14, 2, 0, 0], "D2-P12": [0, 7, 12, 0, 1, 0], "D2-P13": [1, 4, 13, 1, 1, 0], "D2-P14": [1, 4, 11, 4, 0, 0], "D2-P15": [0, 3, 16, 1, 0, 0], "D2-P16": [0, 8, 12, 0, 0, 0], "D3-P01": [1, 5, 14, 0, 0, 0], "D3-P02": [0, 6, 13, 1, 0, 0], "D3-P03": [2, 11, 7, 0, 0, 0], "D3-P04": [2, 5, 12, 1, 0, 0], "D3-P05": [1, 4, 8, 7, 0, 0], "D3-P06": [1, 6, 12, 1, 0, 0]}, "c2": {"D1-P01": [0, 12, 15, 1, 0, 0], "D1-P02": [0, 9, 17, 2, 0, 0], "D1-P03": [1, 13, 12, 2, 0, 0], "D2-P01": [3, 13, 12, 0, 0, 0], "D2-P02": [1, 12, 12, 3, 0, 0], "D2-P03": [3, 11, 13, 1, 0, 0], "D2-P04": [3, 11, 14, 0, 0, 0], "D2-P05": [2, 5, 17, 4, 0, 0], "D2-P06": [4, 9, 13, 2, 0, 0], "D2-P07": [0, 11, 16, 1, 0, 0], "D2-P08": [1, 2, 19, 4, 2, 0], "D2-P09": [7, 10, 10, 1, 0, 0], "D2-P10": [3, 12, 13, 0, 0, 0], "D2-P11": [0, 11, 14, 3, 0, 0], "D2-P12": [0, 9, 16, 2, 1, 0], "D2-P13": [3, 6, 12, 6, 1, 0], "D2-P14": [0, 7, 15, 5, 1, 0], "D2-P15": [0, 10, 16, 2, 0, 0], "D2-P16": [4, 9, 14, 1, 0, 0], "D3-P01": [0, 11, 15, 2, 0, 0], "D3-P02": [0, 13, 14, 1, 0, 0], "D3-P03": [4, 14, 10, 0, 0, 0], "D3-P04": [1, 13, 14, 0, 0, 0], "D3-P05": [1, 5, 19, 3, 0, 0], "D3-P06": [1, 10, 16, 1, 0, 0]}, "c3": {"D1-P01": [1, 7, 6, 1, 0, 0], "D1-P02": [0, 8, 7, 0, 0, 0], "D1-P03": [3, 8, 4, 0, 0, 0], "D2-P01": [4, 3, 6, 2, 0, 0], "D2-P02": [1, 6, 7, 1, 0, 0], "D2-P03": [1, 10, 4, 0, 0, 0], "D2-P04": [3, 7, 3, 2, 0, 0], "D2-P05": [1, 7, 6, 1, 0, 0], "D2-P06": [1, 8, 6, 0, 0, 0], "D2-P07": [0, 8, 5, 2, 0, 0], "D2-P08": [2, 1, 5, 3, 2, 2], "D2-P09": [2, 8, 4, 0, 0, 1], "D2-P10": [0, 9, 6, 0, 0, 0], "D2-P11": [0, 7, 7, 1, 0, 0], "D2-P12": [0, 6, 7, 2, 0, 0], "D2-P13": [0, 9, 6, 0, 0, 0], "D2-P14": [2, 4, 8, 1, 0, 0], "D2-P15": [0, 8, 7, 0, 0, 0], "D2-P16": [0, 8, 7, 0, 0, 0], "D3-P01": [0, 8, 7, 0, 0, 0], "D3-P02": [0, 6, 7, 2, 0, 0], "D3-P03": [1, 11, 3, 0, 0, 0], "D3-P04": [0, 9, 5, 1, 0, 0], "D3-P05": [0, 5, 9, 1, 0, 0], "D3-P06": [0, 7, 5, 0, 0, 3]}}, "flow": [{"code": "P1", "stage": "1. Planning & Preparation", "name": "Subject knowledge & how students learn it", "fw": "3.1.1", "fw2": "3.1.2", "look": "Accuracy of content; clear explanations; misconceptions anticipated; examples and context; explanations adapted to how students learn.", "lv": ["Teacher has inadequate knowledge of the subject and/or how students learn it. Errors or misconceptions in content confuse students.", "Teacher is insecure in subject knowledge and/or how students learn it. Relies heavily on the textbook or slides and struggles with questions beyond the plan.", "Teacher demonstrates secure knowledge of the subject and how students learn it. Content is accurate and curriculum requirements are delivered confidently.", "Teacher consistently applies thorough subject knowledge, conveying it clearly and confidently. Explanations are adapted to how students learn, with context and additional examples.", "Teacher effectively applies in-depth subject knowledge. Misconceptions are anticipated and a good repertoire of examples shows students the relevance of concepts.", "Teacher expertly applies excellent subject knowledge, putting it in a meaningful context for learners. Understands the difficulty of concepts and links learning to higher-level ideas and real-life applications."]}, {"code": "P2", "stage": "1. Planning & Preparation", "name": "Lesson planning & use of resources", "fw": "3.1.2", "fw2": "3.1.4", "look": "Written plan seen; plan tailored to the class and informed by prior assessment; balance of whole-class, group and individual work; resources ready.", "lv": ["Lesson planning is ineffective or unavailable. Resources are missing or unprepared and hinder the lesson.", "Planning is variable. The plan is generic or not tailored to the class and resources are not always ready, causing a loss of momentum.", "Teacher plans the lesson appropriately. The plan aligns with the lesson and identifies objectives, activities and resources that are ready for use.", "Teacher plans purposeful lessons. The plan is adapted to the needs of the class using previous assessment, with a range of activities and resources used effectively.", "Teacher plans engaging lessons with a good balance of whole-class, group and individual work. Assessment opportunities are identified and resources, including learning technologies, are used skilfully.", "Teacher plans imaginative lessons. The purpose of each activity is clear, planning is annotated from prior assessment and enables all groups of students to learn very successfully."]}, {"code": "P3", "stage": "1. Planning & Preparation", "name": "Learning environment & routines", "fw": "3.1.2", "fw2": null, "look": "Behaviour and routines; atmosphere and respect; time lost to reminders; displays that support current learning.", "lv": ["Learning environment is bleak and uninspiring. Routines and behaviour management are ineffective and learning is frequently interrupted.", "Teacher does not consistently provide an environment that encourages learning. Students need regular reminders to stay on task; displays are decorative or dated.", "Teacher provides an environment where students can meet learning expectations. Routines are in place, students work purposefully with some reminders and displays are tidy.", "Teacher provides an interesting, positive learning environment. Routines are established, students need only occasional reminders, feel relaxed and focus firmly on their work. Displays support current learning.", "Teacher provides a motivating environment where students feel respected and manage their own focus. Routines are embedded and displays are used as a reference point during the lesson.", "Teacher provides an inspiring environment where students' efforts are clearly valued. Students take responsibility for their focus and support each other; displays and resources act as active learning tools."]}, {"code": "L1", "stage": "2. Lesson Start: Objectives & Starter", "name": "Learning objectives & success criteria", "fw": "3.1.2", "fw2": "3.2.5", "look": "Objectives displayed and explained; specific and measurable; success criteria shared; students can say what and why they are learning.", "lv": ["Lesson objectives are missing, unclear or not shared. Students do not know what they are expected to learn.", "Objectives are stated but are vague or describe the task only. Students remain unclear about the purpose of the lesson.", "Objectives are displayed and shared. Most students know what they are expected to learn, though the purpose may not be clear.", "Objectives are clear and measurable, with success criteria prepared in advance. Students can explain what they are learning and how it links to earlier learning.", "Objectives are evident to all and revisited during the lesson. Students can explain what they are learning and how they will know they have succeeded.", "Objectives are differentiated and expertly communicated. Students help shape the success criteria and use them to gauge their own progress; all have a clear sense of achievement."]}, {"code": "L2", "stage": "2. Lesson Start: Objectives & Starter", "name": "Starter: prior learning & engagement", "fw": "3.2.4", "fw2": "3.1.2", "look": "Starter links to prior learning; quick check of what students know; engages all students; sets up the main teaching.", "lv": ["There is no purposeful starter. The lesson begins without reference to prior learning and students are unsettled or disengaged.", "The starter is not linked to the lesson or prior learning. It is slow or does not engage most students and assessment information is not used.", "The starter is appropriate. It recaps prior learning and settles students but mainly reviews rather than informs the teaching that follows.", "The starter engages students and uses assessment information on prior learning to check what they know and to set up the main teaching.", "The starter is purposeful and motivating. It quickly identifies gaps and misconceptions and the teacher adjusts the plan in response.", "The starter is imaginative and arouses students' inquisitiveness. Assessment information is used skilfully to set the right level of challenge for all groups from the outset."]}, {"code": "M1", "stage": "3. Modelled & Guided Instruction", "name": "Modelling, exemplars & guided practice", "fw": "3.1.1", "fw2": "3.1.2", "look": "Teacher models and thinks aloud; worked examples or WAGOLL/WABOLL; step-by-step guidance before independent work.", "lv": ["Instruction is unclear or inaccurate. No model of what success looks like is given and students cannot begin the task.", "Instruction is variable. Examples are shown but not explained or linked to the task, so students are unsure what is expected.", "Teacher explains and demonstrates appropriately. At least one example of good work is used so students have a basic idea of the end goal.", "Teacher models clearly and uses examples, including stronger and weaker work, guiding students step by step before independent work.", "Teacher models thinking effectively and uses carefully chosen exemplars throughout the lesson, releasing responsibility to students in a planned way.", "Teacher expertly models and scaffolds. Students critique exemplars and apply the models independently to improve their own work."]}, {"code": "M2", "stage": "3. Modelled & Guided Instruction", "name": "Questioning & dialogue", "fw": "3.1.3", "fw2": null, "look": "Mix of closed and open questions; probing follow-up; wide involvement; wait time; students explain and justify their thinking.", "lv": ["Questioning and dialogue are ineffective. Communication is one-way and students are disengaged.", "Questioning is not sufficiently challenging and dialogue does not engage students effectively. Questions are mainly for recall or behaviour.", "Questioning and dialogue engage students in meaningful discussions, using a mix of closed and open questions.", "Questioning promotes thought and considered responses. Questions are well focused and dialogue engages students in meaningful discussion and reflection.", "Questioning promotes higher-level thinking and critical responses. Probing follow-up questions and thoughtful dialogue keep students keen to learn.", "Questioning challenges students' thinking and promotes insightful responses. Questions are individualised and adapted as the lesson unfolds; dialogue engages students in insightful discussion and reflection."]}, {"code": "M3", "stage": "3. Modelled & Guided Instruction", "name": "Key vocabulary & subject language", "fw": "3.1.3", "fw2": "1.3.2", "look": "Key words displayed, modelled and used by students in talk and writing; language support for learners.", "lv": ["Key vocabulary is not displayed, taught or used. Students lack the language to engage with the lesson.", "Vocabulary is displayed but is irrelevant or rarely referred to by the teacher or students.", "Key vocabulary is displayed and referred to. Students can use it if they choose.", "Teacher models and explains key vocabulary and students are expected to use it in talk and written work.", "Vocabulary is taught through planned routines. Students use subject language accurately to explain their thinking.", "Students use subject vocabulary confidently and precisely to deepen explanations and to self-correct, in both speech and writing."]}, {"code": "M4", "stage": "3. Modelled & Guided Instruction", "name": "Use of learning technologies", "fw": "1.3.4", "fw2": "3.1.2", "look": "Technology used purposefully by teacher and students (research, creating, practising, accessibility). Score the appropriateness of use or non-use for the lesson.", "lv": ["Learning technologies are not used where they would clearly support learning, or their use is ineffective or unreliable.", "Learning technologies are used in limited ways, are not matched to the learning aim or distract students.", "Learning technologies are used appropriately, mainly by the teacher for presentation. Students' use is limited.", "Teacher and students use learning technologies sensibly to support learning, for example to research, practise or complete tasks.", "Students use learning technologies effectively to research, create or collaborate, adding significantly to learning.", "Students choose and use learning technologies independently and very effectively. Use is innovative, extends learning and is an intrinsic part of the lesson."]}, {"code": "D1", "stage": "4. Differentiated & Independent Activities", "name": "Differentiated activities: challenge & support", "fw": "3.1.4", "fw2": "3.2.5", "look": "Tasks, resources and adult support matched to groups and individuals, including SEND and more able students; high expectations of all.", "lv": ["Teacher has low expectations. All students complete the same work and no challenge or support is provided.", "Teacher does not use strategies that meet the needs of groups of students. Differentiation is by quantity only; some students are not challenged or are left behind.", "Teacher uses strategies that adequately meet the needs of groups (for example support, core, extension) and provides challenge and support generally, but this is not always personalised.", "Teacher uses strategies that are effective in meeting individual needs, providing appropriate levels of challenge and support through tasks, resources and adult help, including for SEND and more able students.", "Teacher consistently provides specific levels of challenge and support. Strategies are highly effective in meeting individual needs and all groups make good progress.", "Teacher has high expectations of all groups. Very challenging work and excellent support are personalised and adapted as the lesson progresses."]}, {"code": "D2", "stage": "4. Differentiated & Independent Activities", "name": "Use of time, pace & momentum", "fw": "3.1.2", "fw2": null, "look": "Timing of each phase; brisk transitions; no dead time; pace adjusted to students' responses; time for reflection.", "lv": ["Time is used ineffectively. The pace is too slow or rushed and learning time is lost.", "Time management is variable. Pace is uneven, with dead time or hurried transitions.", "Teacher manages time appropriately. Pace is generally suitable, though not always matched to the speed at which students learn.", "Teacher uses time and resources effectively. A brisk pace and clear transitions keep students engaged.", "Teacher uses time skilfully and adjusts the pace in response to students, giving strong momentum to learning.", "Teacher uses time creatively and to optimum effect. Strong momentum is maintained with ample time for reflection and deep thinking."]}, {"code": "D3", "stage": "4. Differentiated & Independent Activities", "name": "Engagement & responsibility for learning", "fw": "1.3.1", "fw2": "3.1.5", "look": "Students focused and active; work without constant direction; know their strengths and what to improve; take ownership.", "lv": ["Students are very easily distracted and work only with constant teacher direction. They do not show interest in learning.", "Students are easily distracted and work only with the teacher's direction. Few are involved and they rarely reflect on the quality of their learning.", "Students have positive attitudes toward learning and can work for short periods without the teacher's intervention. Some are passive but know what they have learned.", "Students enjoy learning, are actively involved and sustain concentration. They take increasing responsibility for their own learning.", "Students are keen to learn and take responsibility for their own learning. They know their strengths and weaknesses and act purposefully to improve.", "Students are enthusiastic and take responsibility for their own learning in sustained ways. They focus well, reflect accurately and take targeted action to improve."]}, {"code": "D4", "stage": "4. Differentiated & Independent Activities", "name": "Collaboration & communication", "fw": "1.3.2", "fw2": "3.1.3", "look": "Productive pair and group work; students listen, build on ideas and explain their learning clearly.", "lv": ["Only a few students can interact and work together at an acceptable level and communicate their learning.", "Students work together only with teacher supervision. They find it difficult to discuss and communicate their learning.", "Students can work productively in groups, although the quality of interaction is varied and collaboration is limited. They communicate their learning adequately.", "Students interact and collaborate well in a range of learning situations and communicate their learning clearly.", "Students interact and collaborate purposefully and productively to achieve common goals and communicate their learning effectively.", "Students interact and collaborate very effectively, leading and supporting peers, to achieve agreed goals. They communicate their learning very clearly."]}, {"code": "D5", "stage": "4. Differentiated & Independent Activities", "name": "Critical thinking, problem-solving & independence", "fw": "3.1.5", "fw2": "1.3.4", "look": "Tasks that require reasoning, enquiry, problem-solving or choice; students find things out for themselves; time to think.", "lv": ["Teacher does not develop students' critical thinking, problem-solving, innovation and independent learning skills. Tasks are recall or copying.", "Teacher rarely develops students' critical thinking, problem-solving, innovation and independent learning skills. Students have few chances to think for themselves.", "Teacher sometimes develops students' critical thinking, problem-solving, innovation and independent learning skills, though tasks remain largely teacher-directed.", "Teacher systematically develops students' critical thinking, problem-solving, innovation and independent learning skills. Problem-solving and enquiry tasks are routine and students rely less on the teacher.", "Teacher purposefully develops these skills. Students hypothesise, reason and make choices, with ample time for reflection.", "Teacher skilfully develops these skills. Problem-solving and innovation are intrinsic to learning; students reason and think deeply and find things out independently."]}, {"code": "D6", "stage": "4. Differentiated & Independent Activities", "name": "Connections & real-world application", "fw": "1.3.3", "fw2": "3.1.1", "look": "Links to other subjects, prior learning and real life; students apply skills in new contexts.", "lv": ["Only a few students are able to make connections between areas of learning. The lesson is taught in isolation.", "Students find it difficult to make connections between areas of learning. Links are superficial or incidental.", "Students make a few connections between areas of learning and relate these in simple ways to their understanding of the world.", "Students make clear connections between areas of learning and relate these to their understanding of the world.", "Students regularly make meaningful connections between areas of learning and relate these well to the world. Skill transfer is planned and explicit.", "Students consistently make meaningful connections between areas of learning and use them to deepen their understanding of the world, applying learning in new and real-life contexts."]}, {"code": "C1", "stage": "5. Checking for Understanding & Feedback", "name": "Checking for understanding & adapting teaching", "fw": "3.2.4", "fw2": "3.1.3", "look": "Range of CFU strategies (mini-whiteboards, targeted questions, traffic lights, quick quizzes); misconceptions picked up; teaching adjusted as a result.", "lv": ["Assessment information is not used to inform teaching. No checks for understanding take place during the lesson.", "Assessment information is not used adequately to inform teaching. Checks are limited to 'hands up' or 'does everyone understand?' and teaching is not adjusted.", "Assessment information is used adequately to inform teaching. Checks are made (for example whiteboards, traffic lights) but teaching rarely changes as a result.", "Assessment information is used effectively. A range of strategies identifies misconceptions and the teacher gives immediate feedback and adjusts teaching to meet the needs of all groups.", "Assessment information is used very effectively. Checks are frequent and well targeted; the teacher regroups, re-teaches or extends learning to enhance progress.", "Assessment information is used skilfully and effectively. Formative assessment is continuous and the pace, tasks and groupings are adjusted for all groups of students to optimise progress."]}, {"code": "C2", "stage": "5. Checking for Understanding & Feedback", "name": "Knowing learners: feedback & support", "fw": "3.2.5", "fw2": "3.1.4", "look": "Teacher knows individuals' strengths and gaps; timely, specific feedback; follow-up and support for individuals.", "lv": ["Teacher's knowledge of the strengths and weaknesses of students is very limited. Students are given little challenge, support, feedback or follow-up.", "Teacher has insufficient knowledge of the strengths and weaknesses of students. Students are not given enough challenge, support, feedback or follow-up.", "Teacher has reasonable knowledge of the strengths and weaknesses of individual students and provides some challenge, support, feedback and follow-up.", "Teacher has good knowledge of the strengths and weaknesses of individual students and provides well-focused challenge, support, feedback and follow-up.", "Teacher has very good knowledge of individual students and provides personalised challenge and support. Feedback is constructive and students act on it.", "Teacher has in-depth knowledge of individual students and provides excellent personalised challenge and support. Feedback is comprehensive and constructive and its impact is checked rigorously."]}, {"code": "A1", "stage": "6. Plenary & Student Assessment", "name": "Plenary: reviewing learning against objectives", "fw": "3.1.2", "fw2": "3.2.4", "look": "Enough time at the end; students reflect against objectives and success criteria; links to next learning.", "lv": ["There is no plenary or review. The lesson ends without reference to what has been learned.", "The lesson ends with a brief, teacher-led summary of tasks completed rather than learning achieved, with insufficient time.", "The lesson ends with a summary that refers to the objectives and success criteria. Most students can say what they were meant to learn.", "Teacher allows enough time at the end to review how well students have learned. Examples of work are shared and students are involved in evaluating it.", "Learning is reviewed as an integral part of the lesson through mini-plenaries and a final reflection. Students evaluate progress against the success criteria and identify next steps.", "Students articulate and communicate their learning and its wider implications, linking to future learning and real life. Review is often student-led and all have a clear sense of achievement."]}, {"code": "A2", "stage": "6. Plenary & Student Assessment", "name": "Self- & peer-assessment and next steps", "fw": "3.2.5", "fw2": "1.3.1", "look": "Students use success criteria to judge their own and peers' work; set targets; celebrate specific success.", "lv": ["Students are not involved in assessing their own learning and do not know how to judge their progress.", "Students are rarely involved in assessing their own learning. Assessment is superficial (for example smileys or thumbs) without clear criteria, so they are unsure how to improve.", "Students are sometimes involved in assessing their own learning, using the objectives and success criteria as a basic checklist.", "Students are usually involved in assessing their own learning. They use the success criteria to evaluate their own and each other's work and explain their reasoning.", "Students are regularly involved in assessing their own learning. They use objective criteria accurately and use feedback to set their next steps.", "Students are routinely involved in assessing their own learning. They use objective criteria to evaluate their own and each other's work, set student-driven targets and celebrate specific success."]}], "fw": {"1.3.1": "PS1.3 Learning skills \u2013 Students' engagement in, and responsibility for, their own learning", "1.3.2": "PS1.3 Learning skills \u2013 Students' interactions, collaboration and communication skills", "1.3.3": "PS1.3 Learning skills \u2013 Application of learning to the world and making connections between areas of learning", "1.3.4": "PS1.3 Learning skills \u2013 Innovation, enterprise, enquiry, research, critical thinking and use of learning technologies", "3.1.1": "Teachers' knowledge of their subjects and how students learn them", "3.1.2": "Lesson planning, the learning environment and the use of time and resources", "3.1.3": "Teacher\u2013student interactions including the use of questioning and dialogue", "3.1.4": "Teaching strategies to meet the needs of individuals and groups of students", "3.1.5": "Teaching to develop critical thinking, problem-solving, innovation and independent learning skills", "3.2.4": "Use of assessment information to influence teaching, the curriculum and students' progress", "3.2.5": "Teachers' knowledge of, and support for, students' learning"}, "flowObs": [{"cycle": "Cycle 1 - May-Jun 2026", "date": "01 Jun 2026", "tid": "DEMO-001", "tname": "Sample Teacher A", "subject": "English", "phase": "Primary", "grade": "Gr 4-B", "observer": "Obs. Sample One", "role": "Principal", "topic": "Persuasive writing", "s": [3, 4, 5, 4, 3, 4, 3, 3, 3, 4, 3, 3, 3, 4, 4, 2, 4, 4, 3]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "02 Jun 2026", "tid": "DEMO-002", "tname": "Sample Teacher B", "subject": "Mathematics", "phase": "Primary", "grade": "Gr 5-A", "observer": "Obs. Sample Two", "role": "Vice Principal", "topic": "Fractions on a number line", "s": [3, 2, 2, 3, 1, 2, 2, 1, 2, 2, 3, 2, 3, 2, 3, 2, 2, 3, 3]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "03 Jun 2026", "tid": "DEMO-003", "tname": "Sample Teacher C", "subject": "Science", "phase": "Middle", "grade": "Gr 7-C", "observer": "Obs. Sample Three", "role": "Head of Department / Subject Lead", "topic": "Forces and motion", "s": [3, 2, 2, 1, 1, 1, 2, 2, 2, 1, 3, 3, 1, 1, 3, 1, 3, 2, 0]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "04 Jun 2026", "tid": "DEMO-004", "tname": "Sample Teacher D", "subject": "Arabic", "phase": "Primary", "grade": "Gr 3-A", "observer": "Obs. Sample One", "role": "Head of Section / Coordinator", "topic": "Reading comprehension", "s": [2, 3, 2, 1, 2, 3, 3, 1, 1, 1, 1, 3, 1, 2, 2, 1, 3, 1, 2]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "05 Jun 2026", "tid": "DEMO-005", "tname": "Sample Teacher E", "subject": "Islamic Education", "phase": "Middle", "grade": "Gr 8-B", "observer": "Obs. Sample Two", "role": "Principal", "topic": "Causes of conflict", "s": [2, 3, 2, 2, 4, 3, 2, 4, 2, 2, 3, 3, 2, 3, 2, 2, 3, 2, 2]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "06 Jun 2026", "tid": "DEMO-006", "tname": "Sample Teacher F", "subject": "Social Studies", "phase": "Secondary", "grade": "Gr 11-A", "observer": "Obs. Sample Three", "role": "Vice Principal", "topic": "Democracy and citizenship", "s": [0, 0, 2, 1, 2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 2, 0, 1, 2, 2]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "07 Jun 2026", "tid": "DEMO-007", "tname": "Sample Teacher G", "subject": "Literacy (KG)", "phase": "KG", "grade": "KG2-B", "observer": "Obs. Sample One", "role": "Head of Department / Subject Lead", "topic": "Initial sounds", "s": [2, 3, 3, 3, 2, 1, 1, 3, 1, 2, 2, 3, 3, 2, 2, 2, 1, 2, 2]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "08 Jun 2026", "tid": "DEMO-008", "tname": "Sample Teacher H", "subject": "Numeracy (KG)", "phase": "KG", "grade": "KG1-A", "observer": "Obs. Sample Two", "role": "Head of Section / Coordinator", "topic": "Counting to 10", "s": [3, 2, 2, 3, 1, 1, 1, 2, 1, 1, 2, 2, 1, 1, 3, 3, 2, 2, 2]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "09 Jun 2026", "tid": "DEMO-009", "tname": "Sample Teacher I", "subject": "Science", "phase": "Secondary", "grade": "Gr 10-B", "observer": "Obs. Sample Three", "role": "Principal", "topic": "Electrolysis", "s": [3, 3, 3, 5, 4, 5, 3, 4, 3, 4, 3, 5, 3, 4, 4, 4, 4, 4, 4]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "10 Jun 2026", "tid": "DEMO-010", "tname": "Sample Teacher J", "subject": "Mathematics", "phase": "Middle", "grade": "Gr 6-D", "observer": "Obs. Sample One", "role": "Vice Principal", "topic": "Ratio and proportion", "s": [4, 2, 3, 4, 3, 2, 3, 3, 2, 2, 2, 3, 3, 1, 3, 3, 3, 3, 2]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "01 Jun 2026", "tid": "DEMO-011", "tname": "Sample Teacher K", "subject": "English", "phase": "Secondary", "grade": "Gr 12-A", "observer": "Obs. Sample Two", "role": "Head of Department / Subject Lead", "topic": "Poetry analysis", "s": [4, 3, 3, 4, 2, 4, 2, 3, 3, 2, 4, 3, 3, 4, 3, 2, 3, 3, 2]}, {"cycle": "Cycle 1 - May-Jun 2026", "date": "02 Jun 2026", "tid": "DEMO-012", "tname": "Sample Teacher L", "subject": "MSCS", "phase": "Middle", "grade": "Gr 8-A", "observer": "Obs. Sample Three", "role": "Head of Section / Coordinator", "topic": "Community values", "s": [1, 3, 3, 2, 3, 2, 2, 1, 1, 2, 3, 3, 2, 2, 1, 1, 2, 3, 2]}, {"cycle": "Cycle 2 - Nov 2026", "date": "03 Nov 2026", "tid": "DEMO-001", "tname": "Sample Teacher A", "subject": "English", "phase": "Primary", "grade": "Gr 4-B", "observer": "Obs. Sample One", "role": "Principal", "topic": "Fractions on a number line (follow-up)", "s": [5, 5, 4, 4, 4, 4, 3, 4, 4, 4, 4, 5, 5, 4, 3, 3, 5, 3, 4]}, {"cycle": "Cycle 2 - Nov 2026", "date": "05 Nov 2026", "tid": "DEMO-003", "tname": "Sample Teacher C", "subject": "Science", "phase": "Middle", "grade": "Gr 7-C", "observer": "Obs. Sample Three", "role": "Head of Department / Subject Lead", "topic": "Forces and motion (follow-up)", "s": [3, 2, 3, 2, 2, 2, 1, 3, 2, 1, 2, 3, 2, 2, 3, 3, 4, 3, 1]}, {"cycle": "Cycle 2 - Nov 2026", "date": "08 Nov 2026", "tid": "DEMO-006", "tname": "Sample Teacher F", "subject": "Social Studies", "phase": "Secondary", "grade": "Gr 11-A", "observer": "Obs. Sample Three", "role": "Vice Principal", "topic": "Democracy and citizenship (follow-up)", "s": [2, 1, 1, 2, 3, 1, 2, 2, 2, 2, 2, 3, 2, 2, 3, 1, 3, 3, 1]}, {"cycle": "Cycle 2 - Nov 2026", "date": "10 Nov 2026", "tid": "DEMO-008", "tname": "Sample Teacher H", "subject": "Numeracy (KG)", "phase": "KG", "grade": "KG1-A", "observer": "Obs. Sample Two", "role": "Head of Section / Coordinator", "topic": "Counting to 10 (follow-up)", "s": [3, 3, 4, 3, 3, 4, 3, 4, 2, 3, 2, 3, 4, 3, 3, 2, 4, 4, 3]}, {"cycle": "Cycle 2 - Nov 2026", "date": "14 Nov 2026", "tid": "DEMO-012", "tname": "Sample Teacher L", "subject": "MSCS", "phase": "Middle", "grade": "Gr 8-A", "observer": "Obs. Sample Three", "role": "Head of Section / Coordinator", "topic": "Community values (follow-up)", "s": [3, 3, 3, 4, 3, 2, 2, 2, 2, 3, 3, 2, 3, 1, 3, 1, 2, 3, 1]}]};
+</script>
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)/4294967295}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),2600)}
+const F = (k, title) => `<span class="frs" title="${esc(title||("FRS item "+k))}">${k}</span>`;
+const nowStr = () => new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+
+/* ================= rubrics ================= */
+const TS_DOMAINS = [
+ {id:"D1",short:"PDD",full:"Preparation & Documentation",c:"--d1",s:"--d1s",params:[
+  ["D1-P01","Lesson Plan","Written plan available, matched to the class, with objectives, activities, resources and assessment points."],
+  ["D1-P02","Student Learning Profiles","Teacher knows and uses student data (CAT4/IBT, SEND, prior attainment) to plan for groups and individuals."],
+  ["D1-P03","Teaching Aids","Resources and aids are ready, relevant and used to deepen understanding, not decorate."]]},
+ {id:"D2",short:"LDD",full:"Lesson Delivery & Dynamics",c:"--d2",s:"--d2s",params:[
+  ["D2-P01","Starter","Starter links to prior learning, engages everyone and sets up the main teaching."],
+  ["D2-P02","Lesson / Learning Objective(s)","Objectives are shared, measurable and revisited; students can say what and why they are learning."],
+  ["D2-P03","Learning Environment","Positive, respectful, purposeful atmosphere; routines established; displays support current learning."],
+  ["D2-P04","Mastery of Subject","Accurate, confident subject knowledge; misconceptions anticipated; concepts put in context."],
+  ["D2-P05","Differentiation & Inclusion","Tasks, support and challenge matched to groups and individuals, including SEND and more able."],
+  ["D2-P06","Questioning Skills & Discussion Techniques","Open and probing questions, wait time, wide involvement; students justify their thinking."],
+  ["D2-P07","Integrated and Lateral Learning","Links to other subjects, prior learning and real life; transfer of skills is planned."],
+  ["D2-P08","Technology Integration","Technology used purposefully by teacher and students to extend learning."],
+  ["D2-P09","Classroom Management","Behaviour and transitions managed smoothly; little learning time lost."],
+  ["D2-P10","Communication with Students","Clear, warm, encouraging communication; instructions understood first time."],
+  ["D2-P11","Assessment & Evaluation","Checks for understanding during the lesson; teaching adjusted in response; useful feedback."],
+  ["D2-P12","Plenary","Time to review learning against objectives; students reflect and identify next steps."],
+  ["D2-P13","Time Management","Phases well-timed; brisk pace; time left for reflection."],
+  ["D2-P14","Innovation and Creativity","Imaginative approaches and tasks that spark curiosity and original thinking."],
+  ["D2-P15","Adaptive Teaching and Nimbleness","Teacher responds to students in the moment and changes course when learning stalls."],
+  ["D2-P16","Teacher Disposition and Attitude","Enthusiasm, high expectations and professional presence that motivate students."]]},
+ {id:"D3",short:"LEO",full:"Learning Experience & Outcome",c:"--d3",s:"--d3s",params:[
+  ["D3-P01","Learning Experience & Outcome","Students make clear, measurable progress against the lesson objectives."],
+  ["D3-P02","Learning Skills","Students show enquiry, research, critical thinking and communication skills."],
+  ["D3-P03","Student Attitude towards Learning","Students are keen, focused and take responsibility for their learning."],
+  ["D3-P04","Student Response","Students respond thoughtfully to questions, tasks and feedback."],
+  ["D3-P05","Student Initiative, Innovation & Independent Learning","Students work independently, make choices and find things out for themselves."],
+  ["D3-P06","Collaboration","Productive pair and group work; students listen, build on ideas and support peers."]]}
+];
+const TS_SCALE = [
+ {k:"O",label:"Outstanding",pts:5,c:"--r-o",d:"Consistently exemplary across the whole lesson; every group of students benefits."},
+ {k:"VG",label:"Very Good",pts:4,c:"--r-vg",d:"Strong and consistent practice; most students benefit and only minor refinements are needed."},
+ {k:"G",label:"Good",pts:3,c:"--r-g",d:"Effective practice with some inconsistency between groups or phases of the lesson."},
+ {k:"A",label:"Acceptable",pts:2,c:"--r-a",d:"Meets basic expectations; impact on learning is limited for some groups."},
+ {k:"W",label:"Weak",pts:1,c:"--r-w",d:"Below expectations; this aspect is holding learning back."},
+ {k:"NO",label:"Not observed/skipped",pts:null,c:"--r-no",d:"Not seen in this lesson, or deliberately skipped by the observer. Excluded from the score."}
+];
+const FLOW_STAGES = [
+ {id:"S1",short:"Planning",full:"1. Planning & Preparation"},
+ {id:"S2",short:"Start",full:"2. Lesson Start: Objectives & Starter"},
+ {id:"S3",short:"Instruction",full:"3. Modelled & Guided Instruction"},
+ {id:"S4",short:"Activities",full:"4. Differentiated & Independent Activities"},
+ {id:"S5",short:"Checking",full:"5. Checking for Understanding & Feedback"},
+ {id:"S6",short:"Plenary",full:"6. Plenary & Student Assessment"}];
+const FLOW_COLORS = [["--d1","--d1s"],["--d1","--d1s"],["--d2","--d2s"],["--d2","--d2s"],["--d3","--d3s"],["--d3","--d3s"]];
+const FLOW_SCALE = [
+ {k:"5",label:"5 Outstanding",pts:5,c:"--r-o"},{k:"4",label:"4 Very good",pts:4,c:"--r-vg"},{k:"3",label:"3 Good",pts:3,c:"--r-g"},
+ {k:"2",label:"2 Acceptable",pts:2,c:"--r-a"},{k:"1",label:"1 Weak",pts:1,c:"--r-w"},{k:"0",label:"0 Very weak",pts:0,c:"--r-vw"},
+ {k:"NO",label:"Not observed/skipped",pts:null,c:"--r-no",d:"Not seen in this lesson, or deliberately skipped. Excluded from the score."}];
+
+function tsRubric(id,name){return {id,name,kind:"ts",scale:TS_SCALE,domains:TS_DOMAINS.map(d=>({...d,params:d.params.map(p=>({code:p[0],name:p[1],look:p[2]}))}))}}
+const RUBRICS = [
+ tsRubric("type1","Type 1 – Standard UAE Lesson Observation"),
+ tsRubric("india1","India Type 1"),
+ tsRubric("uae2","UAE_2"),
+ {id:"flow",name:"UAE Lesson Flow (0–5) – 19 criteria",kind:"flow",isNew:true,scale:FLOW_SCALE,
+  domains:FLOW_STAGES.map((s,i)=>({id:s.id,short:s.short,full:s.full,c:FLOW_COLORS[i][0],s:FLOW_COLORS[i][1],
+   params:DATA.flow.filter(c=>c.stage===s.full).map(c=>({code:c.code,name:c.name,look:c.look,fw:c.fw,fw2:c.fw2,lv:c.lv}))}))}
+];
+const R = id => RUBRICS.find(r=>r.id===id);
+function levelDesc(rub,p,k){
+  const lv = rub.scale.find(x=>x.k===k); if(!lv) return "";
+  if(rub.kind==="flow" && k!=="NO") return p.lv[+k];
+  return lv.d;
+}
+
+/* ================= seed data ================= */
+const GRADES = ["Pre-KG","KG1","KG2","G1","G2","G3","G4","G5","G6","G7","G8","G9","G10","G11","G12"];
+const defPhases = () => [
+ {id:uid(),name:"Phase 1",order:1,grades:["Pre-KG","KG1","KG2"]},
+ {id:uid(),name:"Phase 2",order:2,grades:["G1","G2","G3","G4","G5"]},
+ {id:uid(),name:"Phase 3",order:3,grades:["G6","G7","G8"]},
+ {id:uid(),name:"Phase 4",order:4,grades:["G9","G10","G11","G12"]},
+ {id:uid(),name:"Whole School",order:5,grades:GRADES.slice()}];
+const defCycles = () => [
+ {id:"c1",name:"AY 2026-27 - Cycle 1 - Apr-June",active:false},
+ {id:"c2",name:"AY 2026-27 - Cycle 2 - Jul - Sep",active:false},
+ {id:"c3",name:"AY 2026-27 - Cycle 3 - Oct '26 -Jan '27",active:true}];
+const SUBJECTS = ["English","Mathematics","Science","Social Studies","Arabic","Islamic Education","Moral, Social and Cultural Studies","Hindi","Computer Science","Commerce","Physical Education"];
+const MAYOOR_TEACHERS = DATA.heat.all.map(r=>r[0]);
+const RANDOM_NAMES = ["Aarav Menon","Leena Joseph","Farah Haddad","Rohan Pillai","Meera Iyer","Omar Saeed","Nadia Rahman","Karthik Rao","Sara Thomas","Yusuf Ali","Priya Nair","Hana Qureshi","Vikram Shetty","Layla Mansour","Anil Kurian","Zoya Siddiqui","Deepa Varghese","Imran Sheikh","Neha Kapoor","Tariq Aziz","Riya Mathew","Kabir Das","Maryam Farooq","Arjun Bose"];
+
+function seedSchools(){
+  const base = (id,code,name,loc,teachers,rubrics) => ({id,code,name,loc,teachers,rubrics,defaultRubric:rubrics[0],cycles:defCycles(),phases:defPhases(),focus:{},active:true});
+  const m = base("mps","MPS01","Mayoor Private School, Abu Dhabi","Abu Dhabi",MAYOOR_TEACHERS,["type1","flow"]);
+  m.focus = {type1:["D1-P02","D2-P05","D2-P08","D2-P14","D3-P05"], flow:["D1","C1"]};
+  return [m,
+   base("seps","SEPS01","Sunrise English Private School, Abu Dhabi","Abu Dhabi",["Lakshmi R","Ariya Subin","Parveen Shaikh","Zaheda Parveen","Jiji P","Simran Kapoor","Namitha Narayanan","Ruksana"],["type1"]),
+   base("dis","DIS01","Dunes International School, Abu Dhabi","Abu Dhabi",["Jubairiyath Firoskhan","Shama Devi","Sumiya Shibi Mohamed Basheer","Rincy Anish George Koshy","Asmabi Siddiq Chengalezhathu"],["type1","uae2"]),
+   base("pes","PES01","Progressive English School","Abu Dhabi",["PES teacher list (from live data)"],["type1"]),
+   base("eb","EB01","EduBrisk","Kerala",["Teacher 5","Anjaly","Diya","Teacher 10"],["type1","india1"]),
+   base("pk","Pallikoodam001","Pallikoodam, Kottayam","Kerala",["Subin Thomas","Beena Anna Kurian","Elizabeth Abraham","Anju Chemistry"],["india1"])];
+}
+const PENDING_SEED = [
+ ["Lakshmi R","seps","Commerce","Nov 20, 2026","Rabiyath Begam","Peer"],["Ariya Subin","seps","Commerce","Nov 27, 2026","Dhanya Unnikrishnan","Peer"],
+ ["Jubairiyath Firoskhan","dis","Moral, Social and Cultural Studies","Nov 05, 2026","Asmabi Sidhik","Peer"],["Shama Devi","dis","Hindi","Nov 20, 2026","Shahin Rangrej","Peer"],
+ ["Sumiya Shibi Mohamed Basheer","dis","Science","Nov 04, 2026","Reshmi","Peer"],["Parveen Shaikh","seps","Hindi","Aug 27, 2026","Zaheeda Ahmed","Peer"],
+ ["Zaheda Parveen","seps","Hindi","Nov 23, 2026","Zaheeda Ahmed","Peer"],["Rincy Anish George Koshy","dis","Mathematics","Oct 11, 2026","Saima Rahman","Peer"],
+ ["Jiji P","seps","Mathematics","Nov 23, 2026","Prabha Ramachandran Iyer","HOD / MLT"],["Simran Kapoor","seps","Mathematics","Nov 23, 2026","Prabha Ramachandran Iyer","HOD / MLT"]
+].map(r=>({id:uid(),seed:true,teacher:r[0],schoolId:r[1],subject:r[2],dateStr:r[3],observerName:r[4],observerType:r[5],status:"submitted",rubricId:"type1"}));
+
+/* ================= state ================= */
+const KEY = "ts360-frs-proto-v1";
+let S;
+function fresh(){return {portal:"observer",page:"new",showFrs:true,schools:seedSchools(),obs:PENDING_SEED.slice(),plans:[],me:{name:"Sainudeen Errackal",type:"HOD / MLT",schoolId:"mps"},cur:null,stage:0,stepMode:false,stepIdx:0,an:{tab:"heat",cycle:"all",school:"mps",domain:"all"},adm:{settingsSchool:"mps",settingsTab:"phases",pendSchool:"all",focusRubric:"type1"},planParam:null,planTime:"End of Cycle 3"}}
+function load(){try{const s=localStorage.getItem(KEY);if(s){S=JSON.parse(s);return}}catch(e){}S=fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+load();
+const school = id => S.schools.find(s=>s.id===id);
+
+/* ================= ratings helpers ================= */
+function obsScore(o){
+  const rub=R(o.rubricId); if(!rub||!o.ratings) return null;
+  let sum=0,n=0;
+  for(const d of rub.domains) for(const p of d.params){const k=o.ratings[p.code]; const lv=rub.scale.find(x=>x.k===k); if(lv&&lv.pts!=null){sum+=lv.pts;n++}}
+  return n? sum/n/5*100 : null;
+}
+function domScore(o,d){const rub=R(o.rubricId);let s=0,n=0;for(const p of d.params){const lv=rub.scale.find(x=>x.k===o.ratings[p.code]);if(lv&&lv.pts!=null){s+=lv.pts;n++}}return n?s/n/5*100:null}
+function band(p){if(p==null)return {l:"—",c:"--r-no"};if(p>=90)return {l:"Outstanding",c:"--r-o"};if(p>=80)return {l:"Very Good",c:"--r-vg"};if(p>=60)return {l:"Good",c:"--r-g"};if(p>=40)return {l:"Acceptable",c:"--r-a"};return {l:"Weak",c:"--r-w"}}
+function flowBand(avg){const b=[[4.5,"Outstanding","--r-o"],[3.5,"Very good","--r-vg"],[2.5,"Good","--r-g"],[1.5,"Acceptable","--r-a"],[0.5,"Weak","--r-w"],[-1,"Very weak","--r-vw"]];for(const x of b)if(avg>=x[0])return {l:x[1],c:x[2]}}
+function scoreLabel(o){const p=obsScore(o);if(p==null)return "—";if(o.rubricId==="flow"){const a=p/20;return a.toFixed(2)+" / 5 · "+flowBand(a).l}return p.toFixed(1)+"% · "+band(p).l}
+
+/* synthesized per-teacher parameter ratings (Mayoor) for heatmap + focus plans */
+const P_AVG = DATA.param.all; const P_MEAN = Object.values(P_AVG).reduce((a,v)=>a+v[0],0)/25;
+function tScore(name,code,cyc){
+  const list = DATA.heat[cyc||"all"]; const row=list&&list.find(r=>r[0]===name); if(!row) return null;
+  const pa = (DATA.param[cyc||"all"]||P_AVG)[code]; if(!pa) return null;
+  return Math.max(30,Math.min(100,row[2]+(pa[0]-P_MEAN)+(hash(name+code)-.5)*14));
+}
+const TS_ORDER=["W","A","G","VG","O"];
+function tRating(name,code){const s=tScore(name,code);if(s==null)return null;return s>=90?"O":s>=80?"VG":s>=60?"G":s>=40?"A":"W"}
+
+/* ================= layout ================= */
+const NAV = {
+ observer:[["dash","Dashboard"],["new","New Observation"],["mine","My Observations"],["plan","Micro-teaching Plan"],["analytics","Analytics"]],
+ admin:[["dash","Dashboard"],["pending","Pending Observations"],["schools","Schools"],["settings","School Settings"],["rubrics","Rubrics"],["plan","Micro-teaching Plan"],["analytics","Analytics"]]
+};
+function go(page,extra){S.page=page;Object.assign(S,extra||{});save();render();window.scrollTo(0,0)}
+function render(){
+  const ft=$("#ftip");if(ft)ft.style.display="none";
+  document.body.classList.toggle("showfrs",!!S.showFrs);
+  const nav = NAV[S.portal].map(([k,l])=>`<button class="${S.page===k?"on":""}" data-go="${k}">${l}${k==="plan"?F("6·7d","Add plan works; focus areas feed micro-teaching plan"):""}${k==="settings"?F("7·11","Master settings: cycles, phases, rubrics, focus areas"):""}</button>`).join("");
+  const pages = {dash:pDash,new:pNew,mine:pMine,plan:pPlan,analytics:pAnalytics,pending:pPending,schools:pSchools,settings:pSettings,rubrics:pRubrics};
+  if(!pages[S.page] || !NAV[S.portal].some(n=>n[0]===S.page)) S.page = S.portal==="observer"?"new":"pending";
+  $("#app").innerHTML = `
+  <header class="top" id="top"><div class="top-in">
+    <span class="logo">TeachScope360</span>
+    <span class="portal">${S.portal==="observer"?"Observer Portal":"Admin Portal"}</span>
+    <button class="switch" data-act="portal">${S.portal==="observer"?"← Admin Portal":"→ Observer Portal"}</button>
+    <span class="sp"></span>
+    <label class="tog"><input type="checkbox" data-act="frs" ${S.showFrs?"checked":""}> Show FRS markers</label>
+    <button class="btn sm" data-act="changes">What changed</button>
+    <button class="btn sm ghost" data-act="reset" title="Clear prototype data">Reset demo</button>
+  </div><nav class="nav">${nav}</nav></header>
+  <main id="main">${pages[S.page]()}</main>`;
+  const th=$("#top").offsetHeight; document.documentElement.style.setProperty("--toph",th+"px");
+  after();
+}
+let afterFns=[];function after(){const f=afterFns;afterFns=[];f.forEach(fn=>fn())}
+
+/* ================= OBSERVER: dashboard ================= */
+function pDash(){
+  const mine=S.obs.filter(o=>!o.seed);
+  const c=s=>mine.filter(o=>o.status===s).length;
+  return `<h1>Dashboard</h1><p class="sub">${S.portal==="admin"?"System-wide overview":"Your observations at "+esc(school(S.me.schoolId).name)}</p>
+  <div class="grid4">
+   ${[["Drafts",c("draft")],["Submitted",c("submitted")],["Accepted",c("accepted")],["Pending review (all schools)",S.obs.filter(o=>o.status==="submitted").length]].map(([l,n])=>`<div class="card stat"><div class="muted">${l}</div><div class="n">${n}</div></div>`).join("")}
+  </div>
+  <div class="card" style="margin-top:14px"><h2>Start here</h2><p class="muted">This prototype walks through every change in the 29 Sep 2026 FRS. Turn on <b>Show FRS markers</b> to see which item each change belongs to.</p>
+  <div class="row"><button class="btn pri" data-go="new">New observation</button><button class="btn" data-act="changes">See all changes</button></div></div>`;
+}
+
+/* ================= OBSERVER: new observation ================= */
+function newObs(){
+  const sc=school(S.me.schoolId);
+  const active=sc.cycles.find(c=>c.active)||sc.cycles[0];
+  return {id:uid(),status:"draft",observerType:S.me.type,observerName:S.me.name,schoolId:sc.id,teacher:"",subject:"",rubricId:sc.defaultRubric,cycleId:active?active.id:"",phaseId:"",grade:"",section:"",topic:"",observedAt:"",duration:"",ratings:{},comments:{},evidence:{},anecdotes:[],www:"",ebi:"",created:Date.now(),updated:Date.now()};
+}
+function curObs(){if(!S.cur||!S.obs.find(o=>o.id===S.cur)){const o=newObs();S.obs.push(o);S.cur=o.id;S.stage=0;save()}return S.obs.find(o=>o.id===S.cur)}
+function stagesOf(o){const rub=R(o.rubricId);return [{k:"reg",short:"Register",full:"Register page – lesson and observer details"},...rub.domains.map(d=>({k:"dom",d,short:rub.kind==="flow"?d.short:d.id+" · "+d.short,full:d.id+" – "+d.full})),{k:"anec",short:"Anecdotes",full:"Anecdotes – notes written during the lesson"+(rub.kind==="flow"?", plus What went well / Even better if":"")},{k:"prev",short:"Preview",full:"Preview the full report before submitting"},{k:"sub",short:"Submit",full:"Submit for review and acceptance"}]}
+
+function pNew(){
+  const o=curObs(); const st=stagesOf(o); if(S.stage>=st.length)S.stage=0;
+  const rub=R(o.rubricId);
+  const steps = st.map((s,i)=>{
+    let inner=`<span class="t"><span class="num">${i+1}</span>${esc(s.short)}`;
+    if(s.k==="dom"){const done=s.d.params.filter(p=>o.ratings[p.code]).length;inner+=` <span class="cnt">${done}/${s.d.params.length}</span><span class="car" data-dd="${i}" role="button" aria-label="List parameters in ${esc(s.d.full)}">▾</span>`}
+    inner+=`</span>`;
+    if(s.k==="dom"){inner+=`<span class="dots">${s.d.params.map((p,pi)=>{const k=o.ratings[p.code];const cur=S.stage===i&&S.stepMode&&S.stepIdx===pi;return `<button class="dot ${k?(k==="NO"?"sk":"done"):""} ${cur?"cur":""}" data-jump="${i}:${pi}" aria-label="${esc(p.code+" "+p.name)}"><span class="tip">${esc(p.code)}: ${esc(p.name)}</span></button>`}).join("")}</span>`}
+    return `<div class="step ${S.stage===i?"on":""}" data-stage="${i}" role="button" tabindex="0" aria-current="${S.stage===i?"step":"false"}">${inner}<span class="tip">${esc(s.full)}</span></div>`;
+  }).join("");
+  const s=st[S.stage];
+  let body="";
+  if(s.k==="reg") body=regPage(o);
+  else if(s.k==="dom") body=domPage(o,s.d,rub);
+  else if(s.k==="anec") body=anecPage(o,rub);
+  else if(s.k==="prev") body=prevPage(o,rub);
+  else body=subPage(o,rub);
+  const nav = `<div class="row between" style="margin-top:16px"><button class="btn" data-act="prevStage" ${S.stage===0?"disabled":""}>Previous</button><div class="row"><button class="btn" data-act="draft">Save draft</button>${S.stage<st.length-1?`<button class="btn pri" data-act="nextStage">Next: ${esc(st[S.stage+1].short)}</button>`:""}</div></div>`;
+  return `<div class="row between" style="margin-bottom:12px"><div><h1>${o.teacher?esc(o.teacher):"New observation"}</h1><p class="sub" style="margin:0">${esc(school(o.schoolId).name)}${o.subject?" · "+esc(o.subject):""} · <span class="pill" style="background:var(--surface2)">${o.status==="draft"?"Draft":esc(o.status)}</span></p></div><button class="btn sm" data-act="newblank">Start a fresh observation</button></div>
+  <div class="band frsbox" id="band"><div class="band-in">${steps}<div class="bandact"><button class="btn sm" data-act="draft">Save draft</button>${F("2","Seven stages frozen on top, hover for full form, domain drop-down")}${F("4","Save draft works with confirmation")}${F("8","Dots spaced and aligned under each domain, full names on hover")}</div></div></div>
+  ${body}${nav}`;
+}
+
+function regPage(o){
+  const sc=school(o.schoolId); const errs=o._errs||{};
+  const rubs=sc.rubrics.map(id=>R(id));
+  const types=["Self","Peer","HOD / MLT","SLT","External"];
+  const sel=(name,opts,val,ph,dis)=>`<select class="inp ${errs[name]?"err":""}" data-f="${name}" ${dis?"disabled":""}><option value="">${ph}</option>${opts.map(x=>`<option value="${esc(x[0])}" ${x[0]===val?"selected":""}>${esc(x[1])}</option>`).join("")}</select>${errs[name]?`<div class="errt">${errs[name]}</div>`:""}`;
+  const editing = o.status==="draft" && (Object.keys(o.ratings).length>0);
+  return `<div class="card stack">
+  ${editing?`<div class="notice">You're editing the register page of an observation in progress. Ratings already entered are kept. ${F("2","Register page stays editable before submitting")}</div>`:""}
+  <div><label class="f">Observer type <span class="req">*</span> ${F("1A","Observer type moved to the top")}</label>
+   <div class="seg" role="radiogroup">${types.map(t=>`<button class="${o.observerType===t?"on":""}" data-otype="${t}" role="radio" aria-checked="${o.observerType===t}">${t}</button>`).join("")}</div></div>
+  <div class="grid2">
+   <div><label class="f">Observer name</label><input class="inp" data-f="observerName" value="${esc(o.observerName)}"></div>
+   <div><label class="f">School <span class="req">*</span> ${F("1B","School appears by default from the observer's account")}</label>${S.portal==="admin"?sel("schoolId",S.schools.map(s=>[s.id,s.name]),o.schoolId,"Select school"):`<input class="inp" value="${esc(sc.name)}" disabled><div class="hint">Set from your account. Admins can pick any school.</div>`}</div>
+   <div><label class="f">Teacher <span class="req">*</span></label>${sel("teacher",sc.teachers.map(t=>[t,t]),o.teacher,"Select teacher")}</div>
+   <div><label class="f">Subject</label>${sel("subject",SUBJECTS.map(t=>[t,t]),o.subject,o.teacher?"Select subject":"Select a teacher first",!o.teacher)}</div>
+   <div><label class="f">Rubric template <span class="req">*</span> ${F("1C","Only rubrics assigned to this school in master settings")}</label>${sel("rubricId",rubs.map(r=>[r.id,r.name+(r.isNew?"  (new)":"")]),o.rubricId,"Select rubric")}<div class="hint">${rubs.length} rubric${rubs.length>1?"s":""} assigned to this school in School Settings.</div></div>
+   <div><label class="f">Academic cycle <span class="req">*</span> ${F("1D","Cycle drop-down from the school's master settings")}</label>${sel("cycleId",sc.cycles.map(c=>[c.id,c.name+(c.active?" (current)":"")]),o.cycleId,"Select cycle")}</div>
+   <div><label class="f">Grade</label>${sel("grade",GRADES.map(g=>[g,g]),o.grade,"Select grade")}<div class="hint">Picking a grade fills in its phase.</div></div>
+   <div><label class="f">Phase <span class="req">*</span> ${F("11","Phases defined per school like iAspire's phase definer")}</label>${sel("phaseId",sc.phases.slice().sort((a,b)=>a.order-b.order).map(p=>[p.id,p.name+" ("+summGrades(p.grades)+")"]),o.phaseId,"Select phase")}</div>
+   <div><label class="f">Section</label><input class="inp" data-f="section" placeholder="e.g. A" value="${esc(o.section)}"></div>
+   <div><label class="f">Topic</label><input class="inp" data-f="topic" placeholder="e.g. Fractions" value="${esc(o.topic)}"></div>
+   <div><label class="f">Observed at <span class="req">*</span></label><input class="inp ${errs.observedAt?"err":""}" type="datetime-local" data-f="observedAt" value="${esc(o.observedAt)}">${errs.observedAt?`<div class="errt">${errs.observedAt}</div>`:""}</div>
+   <div><label class="f">Observation duration ${F("1E","Duration as free text")}</label><input class="inp" data-f="duration" placeholder="e.g. 90 min, double period" value="${esc(o.duration)}">
+    <div class="row" style="margin-top:6px">${["35 min","45 min","Double period","Full lesson"].map(x=>`<button class="chip" data-dur="${x}">${x}</button>`).join("")}</div></div>
+  </div>
+  <div class="notice"><b>Reminder:</b> Please ensure all comments are evidence-based, professional, and aligned with the TeachScope360 descriptors. Uploaded evidence must respect student and teacher privacy and comply with school recording policies.</div>
+  </div>`;
+}
+function summGrades(g){if(!g.length)return "no grades";if(g.length===GRADES.length)return "all grades";const idx=g.map(x=>GRADES.indexOf(x)).sort((a,b)=>a-b);const runs=[];let s=idx[0],p=idx[0];for(const i of idx.slice(1)){if(i===p+1){p=i;continue}runs.push([s,p]);s=p=i}runs.push([s,p]);return runs.map(([a,b])=>a===b?GRADES[a]:GRADES[a]+"–"+GRADES[b]).join(", ")}
+
+function validateReg(o){const e={};if(!o.teacher)e.teacher="Choose the teacher being observed.";if(!o.rubricId)e.rubricId="Choose a rubric.";if(!o.cycleId)e.cycleId="Choose a cycle.";if(!o.phaseId)e.phaseId="Choose a phase, or pick a grade to fill it in.";if(!o.observedAt)e.observedAt="Enter the date and time of the lesson.";o._errs=e;return !Object.keys(e).length}
+
+function pcard(o,d,p,rub,focusSet){
+  const k=o.ratings[p.code]; const ev=o.evidence[p.code]||[];
+  const desc = k?levelDesc(rub,p,k):"";
+  return `<div class="card pcard" id="p-${p.code}" style="--dc:var(${d.c});--ds:var(${d.s})">
+   <div class="row between"><div class="row"><span class="pcode">${esc(p.code)}</span><h3 style="margin:0">${esc(p.name)}</h3>${focusSet.has(p.code)||focusSet.has(p.code)?`<span class="pill focus">School focus area</span>`:""}</div>
+   ${p.fw?`<span class="muted">UAE framework ${esc(p.fw)}${p.fw2?" · also "+esc(p.fw2):""}</span>`:""}</div>
+   <p class="look"><b>Look for:</b> ${esc(p.look)}</p>
+   <div class="rates" role="radiogroup" aria-label="Rating for ${esc(p.name)}">${rub.scale.map(lv=>`<button class="rate ${k===lv.k?"on":""}" style="--rc:var(${lv.c})" data-rate="${p.code}:${lv.k}" role="radio" aria-checked="${k===lv.k}"><i></i>${esc(lv.label)}${lv.k==="NO"?F("3","Renamed from 'Not observed'"):""}</button>`).join("")}</div>
+   ${k?`<div class="desc"><b>Rubric descriptor · ${esc(rub.scale.find(x=>x.k===k).label)}:</b> ${esc(desc)}</div>`:`<div class="hint">Choose a rating to see its rubric descriptor. ${F("8","Full descriptor shown as the rubric descriptor")}</div>`}
+   <div style="margin-top:12px"><label class="f">Comment</label><textarea class="inp" data-cmt="${p.code}" placeholder="Add your observations...">${esc(o.comments[p.code]||"")}</textarea></div>
+   <div style="margin-top:10px"><label class="f">Evidence</label><div class="evi">
+     ${ev.map((e,i)=>`<span class="chip">${e.type==="link"?"🔗":e.type==="note"?"📝":"📎"} ${e.type==="link"?`<a href="${esc(e.val)}" target="_blank" rel="noopener">${esc(e.val.replace(/^https?:\/\//,"").slice(0,40))}</a>`:esc(e.val.slice(0,50))}<button class="btn sm ghost" data-rmev="${p.code}:${i}" aria-label="Remove">×</button></span>`).join("")}
+     <button class="btn sm" data-ev="link:${p.code}">Add link</button>${F("5","Add Link now works")}<button class="btn sm" data-ev="note:${p.code}">Add note</button>
+     <label class="btn sm" style="cursor:pointer">Upload file<input type="file" hidden data-file="${p.code}"></label>
+   </div></div></div>`;
+}
+function domPage(o,d,rub){
+  const sc=school(o.schoolId); const focusSet=new Set(((sc.focus||{})[o.rubricId])||[]);
+  const head=`<div class="row between" style="margin-bottom:12px"><div><h2>${/^\d/.test(d.full)?esc(d.full):esc(d.id)+" – "+esc(d.full)}</h2><div class="muted">${d.params.filter(p=>o.ratings[p.code]).length} of ${d.params.length} rated</div></div>
+   <div class="seg"><button class="${S.stepMode?"on":""}" data-act="mode1">Step by step</button><button class="${!S.stepMode?"on":""}" data-act="modeAll">All parameters</button></div></div>`;
+  if(S.stepMode){const i=Math.min(S.stepIdx,d.params.length-1);const p=d.params[i];
+    return head+pcard(o,d,p,rub,focusSet)+`<div class="row between" style="margin-top:10px"><button class="btn sm" data-act="pprev" ${i===0?"disabled":""}>Previous parameter</button><span class="muted">${i+1} of ${d.params.length}</span><button class="btn sm" data-act="pnext" ${i===d.params.length-1?"disabled":""}>Next parameter</button></div>`}
+  return head+`<div class="stack">${d.params.map(p=>pcard(o,d,p,rub,focusSet)).join("")}</div>`;
+}
+function anecPage(o,rub){
+  let flowExtra="";
+  if(rub.kind==="flow"){
+    const all=rub.domains.flatMap(d=>d.params).filter(p=>{const lv=rub.scale.find(x=>x.k===o.ratings[p.code]);return lv&&lv.pts!=null}).map(p=>({p,pts:+o.ratings[p.code]}));
+    const top=all.slice().sort((a,b)=>b.pts-a.pts).slice(0,2), low=all.slice().sort((a,b)=>a.pts-b.pts).slice(0,2);
+    const sugW=top.map(x=>x.p.name+": "+x.p.lv[x.pts]).join("\n"), sugE=low.map(x=>x.p.name+": "+(x.p.lv[Math.min(5,x.pts+1)])).join("\n");
+    flowExtra=`<div class="card stack"><h2>What went well / Even better if</h2><p class="muted" style="margin:0">From the UAE Lesson Flow template. Suggestions use the two highest-rated criteria, and the next rubric level of the two lowest.</p>
+    <div class="grid2"><div><label class="f">What went well</label><textarea class="inp" data-f="www" rows="5" placeholder="${all.length?"":"Rate some criteria to get a suggestion"}">${esc(o.www)}</textarea>${all.length?`<button class="btn sm" style="margin-top:6px" data-sug="www">Use suggestion</button>`:""}</div>
+    <div><label class="f">Even better if</label><textarea class="inp" data-f="ebi" rows="5">${esc(o.ebi)}</textarea>${all.length?`<button class="btn sm" style="margin-top:6px" data-sug="ebi">Use suggestion</button>`:""}</div></div>
+    <template id="sug-www">${esc(sugW)}</template><template id="sug-ebi">${esc(sugE)}</template></div>`;
+  }
+  return `<div class="stack"><div class="card stack"><div><h2>Anecdotes ${F("2","Space to write anecdotes during the class")}</h2><p class="muted" style="margin:0">Quick notes during the lesson. Each one is time-stamped and kept with the report.</p></div>
+   <div class="row" style="align-items:flex-start"><textarea class="inp" id="anecIn" style="flex:1;min-height:60px" placeholder="e.g. 10:42 – group 3 explained equivalent fractions using the fraction wall unprompted"></textarea><button class="btn pri" data-act="addAnec">Add anecdote</button></div>
+   ${o.anecdotes.length?`<table><tbody>${o.anecdotes.map((a,i)=>`<tr><td style="width:70px" class="muted">${esc(a.t)}</td><td>${esc(a.text)}</td><td style="width:40px"><button class="btn sm ghost" data-rmanec="${i}" aria-label="Delete">×</button></td></tr>`).join("")}</tbody></table>`:`<p class="muted">No anecdotes yet. They're optional.</p>`}
+  </div>${flowExtra}</div>`;
+}
+function prevPage(o,rub){
+  const sc=school(o.schoolId); const cy=sc.cycles.find(c=>c.id===o.cycleId); const ph=sc.phases.find(p=>p.id===o.phaseId);
+  const p=obsScore(o);
+  const kv=[["Teacher",o.teacher],["School",sc.name],["Subject",o.subject],["Grade / section",[o.grade,o.section].filter(Boolean).join(" ")],["Topic",o.topic],["Observed at",o.observedAt?o.observedAt.replace("T"," "):""],["Duration",o.duration],["Cycle",cy&&cy.name],["Phase",ph&&ph.name],["Observer",o.observerName+" ("+o.observerType+")"],["Rubric",rub.name]];
+  return `<div class="stack"><div class="card"><div class="row between"><h2>Lesson details</h2><button class="btn sm" data-stage="0">Edit details</button></div>
+   <div class="grid2" style="margin-top:8px">${kv.map(([k,v])=>`<div><div class="muted">${k}</div><div>${v?esc(v):`<span class="muted">Not given</span>`}</div></div>`).join("")}</div></div>
+   <div class="card"><div class="row between"><h2>Scores</h2><div style="font-size:20px;font-weight:700">${scoreLabel(o)}</div></div>
+   <div class="tw"><table><thead><tr><th>${rub.kind==="flow"?"Stage":"Domain"}</th><th>Rated</th><th>Score</th></tr></thead><tbody>${rub.domains.map(d=>{const s=domScore(o,d);return `<tr><td>${esc(/^\d/.test(d.full)?d.full:d.id+" – "+d.full)}</td><td>${d.params.filter(x=>o.ratings[x.code]).length}/${d.params.length}</td><td>${s==null?"—":rub.kind==="flow"?(s/20).toFixed(2)+" / 5":s.toFixed(1)+"%"}</td></tr>`}).join("")}</tbody></table></div></div>
+   <div class="card"><h2>Ratings</h2><div class="tw"><table><thead><tr><th>Code</th><th>Parameter</th><th>Rating</th><th>Comment</th></tr></thead><tbody>${rub.domains.flatMap(d=>d.params).map(p=>{const lv=rub.scale.find(x=>x.k===o.ratings[p.code]);return `<tr><td>${p.code}</td><td>${esc(p.name)}</td><td>${lv?`<span class="pill" style="background:var(${lv.c});color:#fff">${esc(lv.label)}</span>`:`<span class="muted">Not rated</span>`}</td><td>${esc(o.comments[p.code]||"")}</td></tr>`}).join("")}</tbody></table></div></div>
+   ${o.anecdotes.length?`<div class="card"><h2>Anecdotes</h2>${o.anecdotes.map(a=>`<p style="margin:4px 0"><span class="muted">${esc(a.t)}</span> ${esc(a.text)}</p>`).join("")}</div>`:""}
+   ${rub.kind==="flow"&&(o.www||o.ebi)?`<div class="card grid2"><div><h3>What went well</h3><p style="white-space:pre-line">${esc(o.www)}</p></div><div><h3>Even better if</h3><p style="white-space:pre-line">${esc(o.ebi)}</p></div></div>`:""}
+  </div>`;
+}
+function subPage(o,rub){
+  const all=rub.domains.flatMap(d=>d.params.map(p=>({p,d})));
+  const miss=all.filter(x=>!o.ratings[x.p.code]);
+  const regOk=validateReg(o); delete o._errs;
+  if(o.status!=="draft") return `<div class="card"><h2>This observation is ${esc(o.status)}.</h2><p class="muted">It's in the admin's Pending Observations list. Start a fresh observation to observe another lesson.</p><button class="btn pri" data-act="newblank">Start a fresh observation</button></div>`;
+  return `<div class="card stack"><h2>Submit for review</h2>
+   <div>${regOk?"✓ Lesson details complete":"✗ Lesson details are incomplete – <button class='btn sm' data-stage='0'>Complete them</button>"}</div>
+   <div>${miss.length?`✗ ${miss.length} parameter${miss.length>1?"s":""} not rated. Rate them, or mark them <b>Not observed/skipped</b>.<div class="row" style="margin-top:6px">${miss.slice(0,12).map(x=>`<button class="chip" data-jumpcode="${x.p.code}">${x.p.code}</button>`).join("")}${miss.length>12?`<span class="muted">+${miss.length-12} more</span>`:""}</div><button class="btn sm" style="margin-top:8px" data-act="skipRest">Mark the rest Not observed/skipped</button>`:"✓ All parameters rated"}</div>
+   <div class="row"><button class="btn pri" data-act="submit" ${(!regOk||miss.length)?"disabled":""}>Submit observation</button><button class="btn" data-act="draft">Save draft</button></div></div>`;
+}
+
+/* ================= OBSERVER: my observations ================= */
+function pMine(){
+  const mine=S.obs.filter(o=>!o.seed);
+  return `<div class="row between"><div><h1>My Observations</h1><p class="sub">Drafts can be reopened and edited until they're submitted.</p></div><button class="btn pri" data-act="newblank">New observation</button></div>
+  <div class="card tw">${mine.length?`<table><thead><tr><th>Teacher</th><th>School</th><th>Rubric</th><th>Updated</th><th>Score</th><th>Status</th><th></th></tr></thead><tbody>${mine.slice().reverse().map(o=>`<tr><td>${esc(o.teacher||"(no teacher yet)")}</td><td>${esc(school(o.schoolId).code)}</td><td>${esc(R(o.rubricId).name)}</td><td>${new Date(o.updated).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})}</td><td>${scoreLabel(o)}</td><td><span class="pill" style="background:var(--surface2)">${esc(o.status)}</span></td><td><button class="btn sm" data-open="${o.id}">${o.status==="draft"?"Continue":"View"}</button></td></tr>`).join("")}</tbody></table>`:`<p class="muted">No observations yet. Start one from New Observation.</p>`}</div>`;
+}
+
+/* ================= micro-teaching plan ================= */
+function pPlan(){
+  const sc=school(S.portal==="admin"?S.adm.settingsSchool:S.me.schoolId);
+  const rid="type1"; const rub=R(rid);
+  const focus=(sc.focus||{})[rid]||[];
+  if(sc.id!=="mps") return `<h1>Micro-teaching Plan</h1><p class="sub">${esc(sc.name)}</p><div class="card"><p>Ratings for this school aren't loaded in the prototype. Switch to Mayoor Private School in School Settings to see the plan with real data.</p></div>`;
+  if(!focus.length) return `<h1>Micro-teaching Plan</h1><div class="card"><p>No focus areas are set for this school yet. An admin chooses them in School Settings → Focus areas.</p></div>`;
+  if(!S.planParam||!focus.includes(S.planParam)) S.planParam=focus[0];
+  const p=rub.domains.flatMap(d=>d.params).find(x=>x.code===S.planParam);
+  const rows=sc.teachers.map(t=>{const k=tRating(t,p.code);const i=TS_ORDER.indexOf(k);return {t,k,next:i<4?TS_ORDER[i+1]:"O"}});
+  const fac=rows.filter(r=>r.k==="O"); const facs=fac.length?fac:rows.filter(r=>r.k==="VG").slice(0,6);
+  const lv=k=>rub.scale.find(x=>x.k===k);
+  const pl=t=>S.plans.find(x=>x.school===sc.id&&x.param===p.code&&x.teacher===t);
+  const need=rows.filter(r=>r.k!=="O"&&r.k!=="VG");
+  return `<h1>Micro-teaching Plan ${F("7d","Focus areas reflected in the micro-teaching plan")}</h1>
+  <p class="sub">${esc(sc.name)} · focus areas set by the admin in School Settings. Ratings come from each teacher's latest accepted observation; the next target is set automatically one level up.</p>
+  <div class="card stack">
+   <div><label class="f">Focus area</label><div class="seg">${focus.map(c=>{const q=rub.domains.flatMap(d=>d.params).find(x=>x.code===c);return `<button class="${c===S.planParam?"on":""}" data-pp="${c}">${c} ${esc(q?q.name:"")}</button>`}).join("")}</div></div>
+   <div class="grid2"><div><label class="f">Time frame (the only field to set)</label><select class="inp" data-plantime>${["End of Cycle 3","4 weeks","6 weeks","8 weeks","Next observation"].map(x=>`<option ${S.planTime===x?"selected":""}>${x}</option>`).join("")}</select></div>
+   <div><label class="f">Facilitators / demo teachers</label><div class="row">${facs.length?facs.map(r=>`<span class="chip">⭐ ${esc(r.t)} · ${lv(r.k).label}</span>`).join(""):`<span class="muted">No high-rated teachers yet</span>`}</div><div class="hint">Teachers rated ${fac.length?"Outstanding":"Very Good"} in this parameter.</div></div></div>
+   <div class="row between"><div class="muted">${need.length} teacher${need.length===1?"":"s"} below Very Good in ${esc(p.name)}</div><button class="btn pri" data-act="planAll">Add plan for all ${need.length} ${F("6","Add plan works")}</button></div>
+  </div>
+  <div class="card tw" style="margin-top:14px"><table><thead><tr><th>Teacher</th><th>Current rating</th><th>Next target (auto)</th><th>Time frame</th><th>Plan</th></tr></thead><tbody>
+  ${rows.sort((a,b)=>TS_ORDER.indexOf(a.k)-TS_ORDER.indexOf(b.k)).map(r=>{const x=pl(r.t);return `<tr><td>${esc(r.t)}</td><td><span class="pill" style="background:var(${lv(r.k).c});color:#fff">${lv(r.k).label}</span></td><td>${r.k==="O"?"Sustain · act as facilitator":lv(r.next).label}</td><td>${x?esc(x.time):`<span class="muted">${esc(S.planTime)}</span>`}</td><td>${x?`<span class="pill" style="background:var(--d2s);color:var(--d2)">Plan added</span> <button class="btn sm ghost" data-unplan="${esc(r.t)}">Remove</button>`:`<button class="btn sm" data-addplan="${esc(r.t)}">Add plan</button>`}</td></tr>`}).join("")}
+  </tbody></table><p class="muted">Per-teacher parameter ratings here are illustrative, built around each Mayoor teacher's real overall score.</p></div>`;
+}
+
+/* ================= ADMIN: pending ================= */
+function pPending(){
+  const f=S.adm.pendSchool; const list=S.obs.filter(o=>o.status==="submitted"&&(f==="all"||o.schoolId===f));
+  return `<h1>Pending Observations</h1><p class="sub">Review and accept or reject submitted observations.</p>
+  <div class="card"><div class="row" style="margin-bottom:10px"><label class="f" style="margin:0">School ${F("10","School filter on Pending Observations")}</label>
+  <select class="inp frsbox" style="max-width:360px" data-pend><option value="all">All schools (${S.obs.filter(o=>o.status==="submitted").length})</option>${S.schools.map(s=>{const n=S.obs.filter(o=>o.status==="submitted"&&o.schoolId===s.id).length;return `<option value="${s.id}" ${f===s.id?"selected":""}>${esc(s.name)} (${n})</option>`}).join("")}</select></div>
+  <div class="tw">${list.length?`<table><thead><tr><th>Teacher</th><th>School</th><th>Subject</th><th>Observed</th><th>Observer</th><th>Status</th><th>Actions</th></tr></thead><tbody>${list.map(o=>{const sc=school(o.schoolId);return `<tr><td><b>${esc(o.teacher)}</b></td><td>${esc(sc.name)}<div class="muted">${esc(sc.code)}</div></td><td>${esc(o.subject||"—")}</td><td>${esc(o.dateStr||(o.observedAt||"").replace("T"," "))}</td><td>${esc(o.observerName)}<div class="muted">${esc(o.observerType)}</div></td><td><span class="pill" style="background:var(--navy);color:var(--navyink)">SUBMITTED</span></td><td><div class="row"><button class="btn sm" data-preview="${o.id}">Preview report</button><button class="btn sm pri" data-accept="${o.id}">Accept</button><button class="btn sm red" data-reject="${o.id}">Reject</button></div></td></tr>`}).join("")}</tbody></table>`:`<p class="muted">No submitted observations for this school.</p>`}</div></div>`;
+}
+
+/* ================= ADMIN: schools ================= */
+function pSchools(){
+  return `<div class="row between"><div><h1>Schools</h1><p class="sub">Manage schools in the system.</p></div><div class="row"><button class="btn">Bulk import CSV</button><button class="btn pri">Add school</button></div></div>
+  <div class="card tw"><table><thead><tr><th>Code</th><th>School name</th><th>Location</th><th>Rubrics</th><th>Teachers</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+  ${S.schools.map(s=>`<tr><td>${esc(s.code)}</td><td><b>${esc(s.name)}</b>${s.cloneOf?`<div class="muted">Clone of ${esc(school(s.cloneOf).name)} · names randomised</div>`:""}</td><td>${esc(s.loc)}</td><td>${s.rubrics.map(r=>esc(R(r).name.split(" –")[0])).join(", ")}</td><td>${s.id==="pes"?"—":s.teachers.length}</td><td><span class="pill" style="background:var(--d2s);color:var(--d2)">Active</span></td>
+   <td><div class="row"><button class="btn sm" data-settings="${s.id}">Settings</button><button class="btn sm" data-teachers="${s.id}">Teachers</button>${s.id==="pes"?`<button class="btn sm pri" data-clone="pes">Clone as EBUAE ${F("9","Clone PES as an EBUAE demo school")}</button>`:""}</div></td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function cloneModal(){
+  const exists=S.schools.find(s=>s.cloneOf==="pes");
+  openModal(`<h2>Clone Progressive English School ${F("9")}</h2>
+  ${exists?`<p>An EBUAE clone already exists: <b>${esc(exists.name)}</b>.</p><div class="row"><button class="btn" data-close>Close</button></div>`:`
+  <p class="muted">Creates a demo copy with the same master settings, rubrics, cycles, phases and observations. Teacher names are replaced with random names so the school can be shown to prospects.</p>
+  <div class="grid2"><div><label class="f">New school name</label><input class="inp" id="clName" value="EduBrisk UAE Demo School"></div><div><label class="f">School code</label><input class="inp" id="clCode" value="EBUAE01"></div></div>
+  <div class="stack" style="margin-top:12px"><label class="tog"><input type="checkbox" checked disabled> Copy master settings (cycles, phases, rubrics, focus areas)</label><label class="tog"><input type="checkbox" id="clObs" checked> Copy observations and reports</label><label class="tog"><input type="checkbox" checked disabled> Replace every teacher and observer name with a random name</label></div>
+  <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="doClone">Create clone</button></div>`}`);
+}
+
+/* ================= ADMIN: settings ================= */
+function pSettings(){
+  const sc=school(S.adm.settingsSchool);
+  const tabs=[["cycles","Cycles","7a"],["phases","Phases","7b·11"],["rubrics","Rubrics","7c"],["focus","Focus areas","7d"]];
+  let body="";
+  if(S.adm.settingsTab==="cycles") body=`<div class="card stack"><p class="muted" style="margin:0">These cycles appear in the Academic cycle drop-down on the register page for this school only.</p>
+   <table><thead><tr><th>Cycle name</th><th>Current</th><th></th></tr></thead><tbody>${sc.cycles.map((c,i)=>`<tr><td><input class="inp" data-cyname="${i}" value="${esc(c.name)}"></td><td><input type="radio" name="cyact" data-cyact="${i}" ${c.active?"checked":""} aria-label="Current cycle"></td><td><button class="btn sm ghost" data-cydel="${i}">Delete</button></td></tr>`).join("")}</tbody></table>
+   <div><button class="btn" data-act="cyadd">Add cycle</button></div></div>`;
+  if(S.adm.settingsTab==="phases") body=`<div class="stack"><div class="row between"><p class="muted" style="margin:0">Phase definer · editing ${esc(sc.name)} phase groups. Same model as iAspire: name, order and the grades each phase covers.</p><div class="row"><button class="btn sm" data-act="phadd">Add phase</button><button class="btn sm" data-act="phreset">Reset defaults</button></div></div>
+   ${sc.phases.slice().sort((a,b)=>a.order-b.order).map(p=>`<div class="phase"><div><label class="f">Name</label><input class="inp" data-phname="${p.id}" value="${esc(p.name)}"></div><div><label class="f">Order</label><input class="inp" type="number" min="1" data-phord="${p.id}" value="${p.order}"></div>
+   <div><label class="f">Grades</label><div class="gchips">${GRADES.map(g=>`<button class="gch ${p.grades.includes(g)?"on":""}" data-gch="${p.id}:${g}" aria-pressed="${p.grades.includes(g)}">${g}</button>`).join("")}</div></div>
+   <div class="stack" style="margin-top:22px"><button class="btn pri" data-phsave="${p.id}">Save</button><button class="btn" data-phdel="${p.id}">Delete</button></div></div>`).join("")}</div>`;
+  if(S.adm.settingsTab==="rubrics") body=`<div class="card stack"><p class="muted" style="margin:0">Only the rubrics ticked here appear on this school's register page.</p>
+   ${RUBRICS.map(r=>`<div class="row between" style="border-bottom:1px solid var(--line);padding-bottom:10px"><label class="tog" style="font-size:14px;color:var(--ink)"><input type="checkbox" data-rubon="${r.id}" ${sc.rubrics.includes(r.id)?"checked":""}> ${esc(r.name)} ${r.isNew?`<span class="pill focus">New · from Excel toolkit</span>`:""}</label>
+   <label class="tog"><input type="radio" name="defrub" data-rubdef="${r.id}" ${sc.defaultRubric===r.id?"checked":""} ${sc.rubrics.includes(r.id)?"":"disabled"}> Default</label></div>`).join("")}</div>`;
+  if(S.adm.settingsTab==="focus"){const rid=sc.rubrics.includes(S.adm.focusRubric)?S.adm.focusRubric:sc.rubrics[0];const rub=R(rid);const fs=new Set((sc.focus||{})[rid]||[]);
+   body=`<div class="card stack"><p class="muted" style="margin:0">Pick a few parameters from each domain. Every teacher's rating in these parameters appears on the Micro-teaching Plan with an automatic next target; highly rated teachers become facilitators.</p>
+   <div class="row"><label class="f" style="margin:0">Rubric</label><select class="inp" style="max-width:380px" data-focrub>${sc.rubrics.map(r=>`<option value="${r}" ${r===rid?"selected":""}>${esc(R(r).name)}</option>`).join("")}</select></div>
+   ${rub.domains.map(d=>`<div><h3>${esc(d.id+" – "+d.full)} <span class="muted">${d.params.filter(p=>fs.has(p.code)).length} selected</span></h3><div class="row">${d.params.map(p=>`<button class="chip ${fs.has(p.code)?"focus":""}" data-foc="${rid}:${p.code}" aria-pressed="${fs.has(p.code)}">${fs.has(p.code)?"✓ ":""}${p.code} ${esc(p.name)}</button>`).join("")}</div></div>`).join("")}
+   <div><button class="btn pri" data-go="plan">Open Micro-teaching Plan</button></div></div>`}
+  return `<h1>School Settings</h1><p class="sub">Master settings per school. Everything here drives what observers see on the register page.</p>
+  <div class="row" style="margin-bottom:14px"><label class="f" style="margin:0">School</label><select class="inp" style="max-width:380px" data-setschool>${S.schools.map(s=>`<option value="${s.id}" ${s.id===sc.id?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
+  <div class="tabs">${tabs.map(([k,l,f])=>`<button class="${S.adm.settingsTab===k?"on":""}" data-stab="${k}">${l}${F(f)}</button>`).join("")}</div>${body}`;
+}
+
+/* ================= ADMIN: rubrics ================= */
+function pRubrics(){
+  const sel=S.adm.rub||"flow"; const rub=R(sel);
+  const fw=DATA.fw;
+  return `<h1>Rubrics</h1><p class="sub">Rubric templates schools can be given in School Settings.</p>
+  <div class="seg" style="margin-bottom:14px">${RUBRICS.map(r=>`<button class="${r.id===sel?"on":""}" data-rub="${r.id}">${esc(r.name)}${r.isNew?" ★":""}</button>`).join("")}</div>
+  ${rub.kind==="flow"?`<div class="card stack" style="margin-bottom:14px"><h2>UAE Lesson Flow (0–5) <span class="pill focus">New template</span></h2><p class="muted" style="margin:0">Imported from the Lesson Observation Toolkit workbook. 19 criteria in the order of the lesson, each mapped to a UAE School Inspection Framework element, scored 0–5. An average converts to the nearest judgement (2.5–3.49 = Good). Adds What went well / Even better if to the Anecdotes stage.</p>
+   <div class="legend">${rub.scale.filter(s=>s.k!=="NO").map(s=>`<span><i style="background:var(${s.c})"></i>${esc(s.label)}</span>`).join("")}</div></div>`:`<div class="card" style="margin-bottom:14px"><p class="muted" style="margin:0">25 parameters in 3 domains, six-tier scale. Level descriptors come from the rubric master; the prototype shows a short "look for" line per parameter.</p></div>`}
+  ${rub.domains.map(d=>`<div class="card" style="margin-bottom:12px;border-left:3px solid var(${d.c})"><h2>${esc(d.id+" – "+d.full)}</h2><div class="tw"><table><thead><tr><th style="width:60px">Code</th><th>Criterion</th>${rub.kind==="flow"?"<th>Framework</th><th>Good (3)</th><th>Outstanding (5)</th>":"<th>Look for</th>"}</tr></thead><tbody>
+  ${d.params.map(p=>`<tr><td>${p.code}</td><td><b>${esc(p.name)}</b>${rub.kind==="flow"?`<div class="muted">${esc(p.look)}</div>`:""}</td>${rub.kind==="flow"?`<td title="${esc(fw[p.fw]||"")}">${esc(p.fw)}${p.fw2?", "+esc(p.fw2):""}</td><td>${esc(p.lv[3])}</td><td>${esc(p.lv[5])}</td>`:`<td>${esc(p.look)}</td>`}</tr>`).join("")}</tbody></table></div></div>`).join("")}`;
+}
+
+/* ================= analytics ================= */
+function pAnalytics(){
+  const a=S.an; const sc=school(a.school);
+  const tabs=[["heat","Teacher Rating"],["param","Overall by Parameter"],["dist","Rating Distribution"],["prog","Progress Report"]];
+  const cyOpts=[["all","All cycles"],["c1","AY 2026-27 - Cycle 1 - Apr-June"],["c2","AY 2026-27 - Cycle 2 - Jul - Sep"],["c3","AY 2026-27 - Cycle 3 - Oct '26 -Jan '27"]];
+  const filters=`<div class="card row" style="margin-bottom:14px;align-items:flex-end">
+   <div style="min-width:240px;flex:1"><label class="f">School</label><select class="inp" data-an="school">${S.schools.map(s=>`<option value="${s.id}" ${s.id===a.school?"selected":""}>${esc(s.name)}</option>`).join("")}</select></div>
+   <div style="min-width:240px;flex:1"><label class="f">Academic cycle</label><select class="inp" data-an="cycle">${cyOpts.map(c=>`<option value="${c[0]}" ${c[0]===a.cycle?"selected":""}>${esc(c[1])}</option>`).join("")}</select></div>
+   <div style="min-width:180px"><label class="f">Phase</label><select class="inp" data-an="phase"><option>All phases</option>${sc.phases.map(p=>`<option>${esc(p.name)}</option>`).join("")}</select></div>
+   <div style="min-width:180px"><label class="f">Domain</label><select class="inp" data-an="domain"><option value="all">All domains</option>${TS_DOMAINS.map(d=>`<option value="${d.id}" ${a.domain===d.id?"selected":""}>${d.id} – ${esc(d.full)}</option>`).join("")}</select></div></div>`;
+  const rsw=`<div class="row between" style="margin-bottom:14px"><div class="seg frsbox"><button class="${a.rub!=="flow"?"on":""}" data-anrub="ts">Type 1 rubric · 25 parameters</button><button class="${a.rub==="flow"?"on":""}" data-anrub="flow">UAE Lesson Flow (0–5) · 19 criteria</button></div>${F("New","Lesson Observation Toolkit dashboard and feedback report")}</div>`;
+  if(a.rub==="flow"){const ft=a.ftab||"dash";return `<h1>Analytics</h1><p class="sub">The Lesson Observation Toolkit's Dashboard and Feedback sheets, rebuilt for the UAE Lesson Flow rubric.</p>${rsw}<div class="tabs"><button class="${ft==="dash"?"on":""}" data-anftab="dash">Lesson Flow dashboard</button><button class="${ft==="fb"?"on":""}" data-anftab="fb">Individual feedback report</button></div>${ft==="dash"?pFlowDash():pFlowFeedback()}`}
+  const head=`<h1>Analytics</h1><p class="sub">Accepted observations only. Data shown is Mayoor Private School's captured analytics.</p>${rsw}${filters}<div class="tabs">${tabs.map(([k,l])=>`<button class="${a.tab===k?"on":""}" data-antab="${k}">${l}</button>`).join("")}</div>`;
+  if(sc.id!=="mps") return head+`<div class="card"><p>No accepted observations loaded for ${esc(sc.name)} in this prototype. Choose Mayoor Private School.</p></div>`;
+  const heat=DATA.heat[a.cycle]||[]; const need={all:30,c1:12,c2:11,c3:8}[a.cycle];
+  const stats=`<div class="grid4" style="margin-bottom:14px">${[["Teachers",heat.length],["Parameters",25],["Observed",heat.length],["Need attention",need]].map(([l,n])=>`<div class="card stat"><div class="n">${n}</div><div class="muted">${l}</div></div>`).join("")}</div>`;
+  const legend=`<div class="legend" style="margin-bottom:10px">${[["Outstanding","--r-o"],["Very Good","--r-vg"],["Good","--r-g"],["Acceptable","--r-a"],["Weak","--r-w"],["Not observed/skipped","--r-no"]].map(([l,c])=>`<span><i style="background:var(${c})"></i>${l}</span>`).join("")}</div>`;
+  const doms=TS_DOMAINS.filter(d=>a.domain==="all"||d.id===a.domain);
+  let body="";
+  if(a.tab==="heat"){
+    const codes=doms.flatMap(d=>d.params.map(p=>p[0]));
+    body=`<div class="card">${legend}<div class="tw"><table class="hm"><thead><tr><th></th><th>Overall</th>${codes.map(c=>`<th title="${esc(c)}">${c.replace(/^D\d-/,"")}</th>`).join("")}</tr></thead><tbody>
+    ${heat.map(r=>`<tr><td class="nm">${esc(r[0])} <span class="muted">${r[1]} obs</span></td><td class="ov" style="color:var(${band(r[2]).c})">${r[2]}%</td>${codes.map(c=>{const s=tScore(r[0],c,a.cycle);return `<td class="c" style="background:var(${band(s).c})" title="${esc(r[0])} · ${c} · ${band(s).l}"></td>`}).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="muted">Overall % per teacher is from the Mayoor capture. Individual cells are illustrative, as the capture held only overall scores.</p></div>`;
+  }
+  if(a.tab==="param"){const pm=DATA.param[a.cycle];
+    body=`<div class="card">${legend}${doms.map(d=>`<h3 style="margin-top:12px">${d.id} – ${esc(d.full)}</h3><div class="pgrid">${d.params.map(p=>{const v=pm[p[0]];return `<div class="pcell" style="background:var(${band(v[0]).c})"><div style="font-size:11px;opacity:.9">${p[0]}</div><div class="v">${v[0].toFixed(1)}%</div><div style="font-size:11.5px">${esc(p[1])}</div><div style="font-size:11px;opacity:.85">${v[1]}/${v[2]} rated</div></div>`}).join("")}</div>`).join("")}</div>`}
+  if(a.tab==="dist"){const ds=DATA.dist[a.cycle];const cols=["--r-o","--r-vg","--r-g","--r-a","--r-w","--r-no"];const tot=[0,0,0,0,0,0];Object.values(ds).forEach(v=>v.forEach((n,i)=>tot[i]+=n));const T=tot.reduce((x,y)=>x+y,0);
+    body=`<div class="card" style="margin-bottom:14px"><h2>Overall rating distribution</h2>${legend}<div class="bar" style="height:26px">${tot.map((n,i)=>`<span style="width:${n/T*100}%;background:var(${cols[i]})" title="${n}"></span>`).join("")}</div><div class="row" style="margin-top:8px">${["Outstanding","Very Good","Good","Acceptable","Weak","Not observed/skipped"].map((l,i)=>`<span class="chip">${l}: ${tot[i]} (${(tot[i]/T*100).toFixed(1)}%)</span>`).join("")}</div></div>
+    <div class="card tw"><table><thead><tr><th>Parameter</th><th>Distribution</th><th>O</th><th>VG</th><th>G</th><th>A</th><th>W</th><th>N/S</th></tr></thead><tbody>${doms.flatMap(d=>d.params).map(p=>{const v=ds[p[0]];const s=v.reduce((x,y)=>x+y,0);return `<tr><td>${p[0]} ${esc(p[1])}</td><td><div class="bar">${v.map((n,i)=>`<span style="width:${n/s*100}%;background:var(${cols[i]})"></span>`).join("")}</div></td>${v.map(n=>`<td>${n||"—"}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`}
+  if(a.tab==="prog"){
+    const cy=["c1","c2","c3"]; const avg=cy.map(c=>{const h=DATA.heat[c];return h.reduce((s,r)=>s+r[2]*r[1],0)/h.reduce((s,r)=>s+r[1],0)});
+    const names=[...new Set(cy.flatMap(c=>DATA.heat[c].map(r=>r[0])))].sort((x,y)=>x.localeCompare(y));
+    const val=(n,c)=>{const r=DATA.heat[c].find(x=>x[0]===n);return r?[r[2],r[1]]:null};
+    const W=600,H=200,px=i=>60+i*240,py=v=>H-20-(v-60)/40*(H-40);
+    body=`<div class="card" style="margin-bottom:14px"><div class="row between"><h2>School overall – score by cycle</h2><span class="chip">Trend ${(avg[2]-avg[0]>=0?"+":"")+(avg[2]-avg[0]).toFixed(1)}% first → latest</span></div>
+    <svg viewBox="0 0 ${W} ${H+30}" style="width:100%;max-width:640px" role="img" aria-label="School average by cycle">${[60,70,80,90,100].map(v=>`<line x1="40" x2="${W-20}" y1="${py(v)}" y2="${py(v)}" stroke="var(--line)"/><text x="34" y="${py(v)+4}" text-anchor="end" font-size="11" fill="var(--ink3)">${v}%</text>`).join("")}
+    <polyline fill="none" stroke="var(--brand)" stroke-width="2.5" points="${avg.map((v,i)=>px(i)+","+py(v)).join(" ")}"/>${avg.map((v,i)=>`<circle cx="${px(i)}" cy="${py(v)}" r="5" fill="var(--brand)"/><text x="${px(i)}" y="${py(v)-10}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${v.toFixed(1)}%</text><text x="${px(i)}" y="${H+20}" text-anchor="middle" font-size="11" fill="var(--ink2)">Cycle ${i+1} · ${DATA.heat[cy[i]].length} teachers</text>`).join("")}</svg></div>
+    <div class="card tw"><table><thead><tr><th>Teacher</th><th>Cycle 1</th><th>Cycle 2</th><th>Cycle 3</th><th>Change</th></tr></thead><tbody>${names.map(n=>{const v=cy.map(c=>val(n,c));const got=v.filter(Boolean);const ch=got.length>1?got[got.length-1][0]-got[0][0]:null;return `<tr><td>${esc(n)}</td>${v.map(x=>`<td>${x?x[0]+"% <span class='muted'>"+x[1]+" obs</span>":"<span class='muted'>—</span>"}</td>`).join("")}<td>${ch==null?"—":`<b style="color:var(${ch>=0?"--ok":"--danger"})">${ch>=0?"+":""}${ch.toFixed(1)}%</b>`}</td></tr>`}).join("")}</tbody></table></div>`}
+  return head+stats+body;
+}
+
+/* ================= Lesson Flow dashboard + feedback (from Excel toolkit) ================= */
+const FR = () => R("flow");
+const FCODES = () => FR().domains.flatMap(d=>d.params);
+function flowLessons(){
+  const codes=FCODES();
+  const base=DATA.flowObs.map((x,i)=>({...x,id:"x"+i,src:"Toolkit sample"}));
+  const live=S.obs.filter(o=>o.rubricId==="flow"&&(o.status==="submitted"||o.status==="accepted")).map(o=>{
+    const sc=school(o.schoolId);const s=codes.map(p=>{const k=o.ratings[p.code];return k==null||k==="NO"?null:+k});
+    return {id:o.id,cycle:(sc.cycles.find(c=>c.id===o.cycleId)||{}).name||"",date:o.observedAt?new Date(o.observedAt).toLocaleDateString([],{dateStyle:"medium"}):"",tid:o.teacher,tname:o.teacher,subject:o.subject||"—",phase:(sc.phases.find(p=>p.id===o.phaseId)||{}).name||"—",grade:[o.grade,o.section].join(" "),observer:o.observerName,role:o.observerType,topic:o.topic,s,www:o.www,ebi:o.ebi,src:"Submitted in prototype"}});
+  return base.concat(live).map(l=>{const v=l.s.filter(x=>x!=null);l.avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;return l}).filter(l=>l.avg!=null);
+}
+const fmt2 = v => v==null?"—":v.toFixed(2);
+const fpill = v => {if(v==null)return "—";const b=flowBand(v);return `<span class="pill" style="background:var(${b.c});color:#fff">${b.l}</span>`};
+const mean = a => {const v=a.filter(x=>x!=null);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null};
+
+function pFlowDash(){
+  const a=S.an; const all=flowLessons(); const codes=FCODES(); const rub=FR();
+  const uniq=k=>[...new Set(all.map(l=>l[k]))].filter(Boolean);
+  const L=all.filter(l=>(a.fc==="All"||!a.fc||l.cycle===a.fc)&&(a.fp==="All"||!a.fp||l.phase===a.fp)&&(a.fs==="All"||!a.fs||l.subject===a.fs));
+  const sel=(k,opts,lab)=>`<div style="min-width:200px;flex:1"><label class="f">${lab}</label><select class="inp" data-fflt="${k}"><option>All</option>${opts.map(o=>`<option ${a[k]===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+  const filters=`<div class="card row" style="margin-bottom:14px;align-items:flex-end">${sel("fc",uniq("cycle"),"Cycle")}${sel("fp",uniq("phase"),"Phase")}${sel("fs",uniq("subject"),"Subject")}</div>`;
+  if(!L.length) return filters+`<div class="card"><p>No completed lessons match these filters. Clear a filter to see results.</p></div>`;
+  const avg=mean(L.map(l=>l.avg)); const teachers=new Set(L.map(l=>l.tid)).size;
+  const good=L.filter(l=>l.avg>=2.5).length, weak=L.filter(l=>l.avg<1.5).length;
+  const kpi=[["Lessons observed",L.length,"completed observations"],["Teachers observed",teachers,"unique teachers"],["Average score (0–5)",fmt2(avg),"mean of all criteria"],["Overall rating",flowBand(avg).l,"from average score"],["Good or better",good,Math.round(good/L.length*100)+"% of lessons"],["Weak or below",weak,"lessons needing priority support"]];
+  const bands=["Outstanding","Very good","Good","Acceptable","Weak","Very weak"], bc=["--r-o","--r-vg","--r-g","--r-a","--r-w","--r-vw"];
+  const dist=bands.map(b=>L.filter(l=>flowBand(l.avg).l===b).length);
+  const stageAvg=rub.domains.map(d=>{const idx=d.params.map(p=>codes.indexOf(p));return {d,v:mean(L.flatMap(l=>idx.map(i=>l.s[i])))}});
+  const crit=codes.map((p,i)=>{const v=L.map(l=>l.s[i]).filter(x=>x!=null);return {p,i,avg:mean(v),good:v.filter(x=>x>=3).length/v.length,weak:v.filter(x=>x<=1).length/v.length}});
+  const ranked=crit.slice().sort((x,y)=>y.avg-x.avg); ranked.forEach((c,r)=>c.rank=r+1);
+  const fwEls=Object.keys(DATA.fw).map(k=>{const idx=codes.map((p,i)=>p.fw===k?i:-1).filter(i=>i>=0);return {k,name:DATA.fw[k],v:mean(L.flatMap(l=>idx.map(i=>l.s[i])))}});
+  const sorted=L.slice().sort((x,y)=>x.avg-y.avg);
+  const lessonRows=list=>`<table><thead><tr><th>Teacher</th><th>Subject</th><th>Score</th><th>Rating</th></tr></thead><tbody>${list.map(l=>`<tr><td><button class="btn sm ghost" style="padding:0;color:var(--brand)" data-fbopen="${l.id}">${esc(l.tname)}</button></td><td>${esc(l.subject)}</td><td>${fmt2(l.avg)}</td><td>${fpill(l.avg)}</td></tr>`).join("")}</tbody></table>`;
+  const breakdown=(key,title)=>{const g=uniq(key).filter(v=>L.some(l=>l[key]===v));return `<div class="card tw"><h2>${title}</h2><table><thead><tr><th>${key==="subject"?"Subject":key==="phase"?"Phase":"Cycle"}</th><th>Lessons</th><th>Avg</th><th>Rating</th>${rub.domains.map(d=>`<th title="${esc(d.full)}">${d.id}</th>`).join("")}</tr></thead><tbody>${g.map(v=>{const LL=L.filter(l=>l[key]===v);const av=mean(LL.map(l=>l.avg));return `<tr><td>${esc(v)}</td><td>${LL.length}</td><td>${fmt2(av)}</td><td>${fpill(av)}</td>${rub.domains.map(d=>{const idx=d.params.map(p=>codes.indexOf(p));return `<td>${fmt2(mean(LL.flatMap(l=>idx.map(i=>l.s[i]))))}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div>`};
+  const barRow=(v,max)=>`<div class="bar" style="min-width:120px"><span style="width:${v/max*100}%;background:var(${flowBand(v).c})"></span></div>`;
+  return filters+`<div class="stack">
+  <div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${kpi.map(([l,n,s])=>`<div class="card stat"><div class="muted">${l}</div><div class="n">${n}</div><div class="muted">${s}</div></div>`).join("")}</div>
+  <div class="grid2">
+   <div class="card"><h2>Overall rating distribution</h2><table><thead><tr><th>Rating</th><th>Lessons</th><th>%</th><th>Share</th></tr></thead><tbody>${bands.map((b,i)=>`<tr><td>${b}</td><td>${dist[i]}</td><td>${Math.round(dist[i]/L.length*100)}%</td><td><div class="bar" style="min-width:120px"><span style="width:${dist[i]/L.length*100}%;background:var(${bc[i]})"></span></div></td></tr>`).join("")}</tbody></table></div>
+   <div class="card"><h2>Average score by lesson stage</h2><p class="muted" style="margin:0 0 6px">In order of the lesson.</p><table><tbody>${stageAvg.map(x=>`<tr><td>${esc(x.d.full)}</td><td>${fmt2(x.v)}</td><td>${fpill(x.v)}</td><td>${barRow(x.v,5)}</td></tr>`).join("")}</tbody></table></div>
+  </div>
+  <div class="grid2">
+   <div class="card tw"><h2>UAE School Inspection Framework – element averages</h2><table><thead><tr><th>Ref</th><th>Element</th><th>Avg</th><th>Rating</th></tr></thead><tbody>${fwEls.map(e=>`<tr><td>${e.k}</td><td>${esc(e.name)}</td><td>${fmt2(e.v)}</td><td>${fpill(e.v)}</td></tr>`).join("")}</tbody></table></div>
+   <div class="stack"><div class="card tw"><h2>Lowest five lessons – priority for support</h2>${lessonRows(sorted.slice(0,5))}</div><div class="card tw"><h2>Highest five lessons – practice to share</h2>${lessonRows(sorted.slice(-5).reverse())}</div></div>
+  </div>
+  <div class="card tw"><h2>Lesson criteria in order of flow</h2><table><thead><tr><th>Code</th><th>Criterion</th><th>Element</th><th>Avg</th><th>Rating</th><th>% Good+</th><th>% Weak−</th><th>Rank</th><th>Flag</th></tr></thead><tbody>${crit.map(c=>`<tr><td>${c.p.code}</td><td>${esc(c.p.name)}</td><td>${c.p.fw}</td><td>${fmt2(c.avg)}</td><td>${fpill(c.avg)}</td><td>${Math.round(c.good*100)}%</td><td>${Math.round(c.weak*100)}%</td><td>${c.rank}</td><td>${c.rank<=3?`<span class="pill" style="background:var(--d2s);color:var(--d2)">Strength</span>`:c.rank>=crit.length-2?`<span class="pill" style="background:var(--d3s);color:var(--d3)">Priority</span>`:""}</td></tr>`).join("")}</tbody></table></div>
+  ${breakdown("subject","Results by subject")}${breakdown("phase","Results by phase")}${breakdown("cycle","Progress by cycle")}
+  <p class="muted">Each breakdown respects the other filters. Source: the Lesson Observation Toolkit's sample lessons (DEMO-001 to DEMO-012), plus any UAE Lesson Flow observations submitted in this prototype.</p></div>`;
+}
+
+function pFlowFeedback(){
+  const a=S.an; const all=flowLessons(); const codes=FCODES(); const rub=FR();
+  const teachers=[...new Map(all.map(l=>[l.tid,l.tname])).entries()];
+  if(!a.fbT||!all.some(l=>l.tid===a.fbT)) a.fbT=teachers[0][0];
+  const tl=all.filter(l=>l.tid===a.fbT); const cycles=[...new Set(tl.map(l=>l.cycle))];
+  if(!cycles.includes(a.fbC)) a.fbC=cycles[cycles.length-1];
+  const cl=tl.filter(l=>l.cycle===a.fbC); if(!(a.fbN>=1&&a.fbN<=cl.length)) a.fbN=1;
+  const l=cl[a.fbN-1];
+  const sc=codes.map((p,i)=>({p,v:l.s[i]})).filter(x=>x.v!=null);
+  const top=sc.slice().sort((x,y)=>y.v-x.v).slice(0,2), low=sc.slice().sort((x,y)=>x.v-y.v).slice(0,2);
+  const prev=tl.filter(x=>x.cycle!==a.fbC); const pAvg=prev.length?mean(prev.map(x=>x.avg)):null;
+  return `<div class="card row" style="margin-bottom:14px;align-items:flex-end">
+   <div style="min-width:220px;flex:1"><label class="f">Teacher</label><select class="inp" data-fb="fbT">${teachers.map(([id,n])=>`<option value="${esc(id)}" ${id===a.fbT?"selected":""}>${esc(n)}${n!==id?" ("+esc(id)+")":""}</option>`).join("")}</select></div>
+   <div style="min-width:200px;flex:1"><label class="f">Cycle</label><select class="inp" data-fb="fbC">${cycles.map(c=>`<option ${c===a.fbC?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+   <div style="min-width:120px"><label class="f">Lesson # in cycle</label><select class="inp" data-fb="fbN">${cl.map((_,i)=>`<option ${i+1===a.fbN?"selected":""}>${i+1}</option>`).join("")}</select></div>
+   <button class="btn" data-act="printfb">Print / save as PDF</button></div>
+  <div class="card stack" id="fbReport">
+   <div class="row between"><div><h2 style="font-size:20px">Lesson Observation – Individual Feedback Report</h2><div class="muted">UAE School Inspection Framework: PS1.3, 3.1.1–3.1.5, 3.2.4, 3.2.5</div></div><div style="text-align:right"><div style="font-size:24px;font-weight:700">${fmt2(l.avg)} / 5</div>${fpill(l.avg)}</div></div>
+   <div class="grid2">${[["Teacher",l.tname],["Teacher ID",l.tid],["Subject",l.subject],["Grade & section",l.grade],["Observer",l.observer],["Observer role",l.role],["Date of observation",l.date],["Cycle",l.cycle],["Topic & learning objective",l.topic]].map(([k,v])=>`<div><div class="muted">${k}</div><div>${esc(v||"—")}</div></div>`).join("")}</div>
+   ${pAvg!=null?`<div class="notice">Other cycles for this teacher averaged ${fmt2(pAvg)} (${flowBand(pAvg).l}). This lesson is ${l.avg>=pAvg?"up":"down"} ${Math.abs(l.avg-pAvg).toFixed(2)}.</div>`:""}
+   <div class="tw"><table><thead><tr><th>Stage</th><th>Code</th><th>Criterion</th><th>Score</th><th>Rating</th></tr></thead><tbody>${rub.domains.map(d=>d.params.map((p,j)=>{const v=l.s[codes.indexOf(p)];return `<tr><td>${j===0?esc(d.full):""}</td><td>${p.code}</td><td>${esc(p.name)}</td><td>${v==null?"—":v}</td><td>${v==null?`<span class="muted">Not observed/skipped</span>`:fpill(v)}</td></tr>`}).join("")).join("")}</tbody></table></div>
+   <div class="grid2">
+    <div><h3>What went well</h3>${top.map(x=>`<p style="margin:6px 0"><b>${esc(x.p.name)} (${x.v})</b><br>${esc(x.p.lv[x.v])}</p>`).join("")}</div>
+    <div><h3>Even better if</h3>${low.map(x=>`<p style="margin:6px 0"><b>${esc(x.p.name)} (${x.v} → ${Math.min(5,x.v+1)})</b><br>${esc(x.p.lv[Math.min(5,x.v+1)])}</p>`).join("")}</div>
+   </div>
+   ${l.www||l.ebi?`<div class="grid2"><div><h3>Observer's comments – what went well</h3><p style="white-space:pre-line">${esc(l.www)}</p></div><div><h3>Observer's comments – even better if</h3><p style="white-space:pre-line">${esc(l.ebi)}</p></div></div>`:""}
+   <p class="muted">What went well = the two highest-scoring criteria. Even better if = the two lowest, worded from the next rubric level up. Same rules as the workbook's Feedback sheet.</p>
+  </div>`;
+}
+
+/* ================= modal & drawer ================= */
+function openModal(html,wide){closeModal();const m=document.createElement("div");m.className="mask";m.id="mask";m.innerHTML=`<div class="modal ${wide?"wide":""}" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(m);const f=m.querySelector("input,textarea,button");f&&f.focus()}
+function closeModal(){const m=$("#mask");m&&m.remove();const d=$("#drawer");d&&d.remove()}
+const CHANGES=[
+ ["1A","Observer type on top of the register page",["observer","new",0]],["1B","School appears by default",["observer","new",0]],["1C","Rubrics from the school's master settings",["admin","settings",null,"rubrics"]],["1D","Cycle drop-down from master settings",["admin","settings",null,"cycles"]],["1E","Duration as free text (90 min, double period)",["observer","new",0]],
+ ["2","Editable register page, 7 stages frozen on top with hover full forms, domain drop-down, anecdotes stage",["observer","new",1]],
+ ["3","'Not observed' renamed 'Not observed/skipped'",["observer","new",1]],["4","Save draft works and confirms",["observer","new",1]],["5","Add link works",["observer","new",1]],["6","Add plan works",["observer","plan"]],
+ ["7a–c","Master settings per school: cycles, phases, rubrics",["admin","settings",null,"cycles"]],["7d","Focus areas feed the micro-teaching plan, auto next target, facilitators",["admin","settings",null,"focus"]],
+ ["8","Dots spaced and aligned under each domain; full name on hover; rubric descriptor shown",["observer","new",2]],["9","Clone PES as an EBUAE demo school with random names",["admin","schools"]],["10","School filter on Pending Observations",["admin","pending"]],["11","Phases tab like iAspire's phase definer",["admin","settings",null,"phases"]],
+ ["New","UAE Lesson Flow (0–5) rubric template from the Excel toolkit, with What went well / Even better if",["admin","rubrics"]],["New","Excel toolkit Dashboard: KPIs, stage and framework averages, lowest/highest lessons, criteria ranking, subject/phase/cycle breakdowns",["admin","analytics",null,null,"flow","dash"]],["New","Excel toolkit individual Feedback report with What went well / Even better if, printable",["admin","analytics",null,null,"flow","fb"]]];
+function openChanges(){closeModal();const d=document.createElement("div");d.className="drawer";d.id="drawer";
+ d.innerHTML=`<div class="row between"><h2>What changed</h2><button class="btn sm" data-close>Close</button></div><p class="muted">From the FRS dated 29 Sep 2026, plus the new rubric template. Purple tags on screen match these numbers.</p>${CHANGES.map((c,i)=>`<div class="chg"><span class="k">${c[0]}</span>${esc(c[1])}<div style="margin-top:4px"><button class="btn sm" data-chg="${i}">Show me</button></div></div>`).join("")}`;
+ document.body.appendChild(d)}
+
+/* ================= events ================= */
+function touch(o){o.updated=Date.now();save()}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-go],[data-act],[data-stage],[data-jump],[data-dd],[data-otype],[data-dur],[data-rate],[data-ev],[data-rmev],[data-rmanec],[data-sug],[data-jumpcode],[data-open],[data-pp],[data-addplan],[data-unplan],[data-pend],[data-preview],[data-accept],[data-reject],[data-settings],[data-teachers],[data-clone],[data-stab],[data-cydel],[data-gch],[data-phsave],[data-phdel],[data-foc],[data-rub],[data-antab],[data-close],[data-chg],[data-ddgo],[data-anrub],[data-anftab],[data-fbopen]");
+  const dd=$("#dd"); if(dd&&!(t&&t.dataset.dd!=null)&&!e.target.closest("#dd")) dd.remove();
+  if(!t) {if(e.target.id==="mask")closeModal();return}
+  const ds=t.dataset;
+  if(ds.close!=null){closeModal();return}
+  if(ds.go){go(ds.go);return}
+  if(ds.chg!=null){const c=CHANGES[+ds.chg][2];closeModal();S.portal=c[0];S.page=c[1];if(c[2]!=null){S.stage=c[2];S.stepMode=false}if(c[3])S.adm.settingsTab=c[3];if(c[4]){S.an.rub=c[4];S.an.ftab=c[5]}else if(c[1]==="analytics")S.an.rub="ts";if(c[0]==="observer")S.me.schoolId="mps";S.showFrs=true;save();render();return}
+  const o = S.page==="new"? curObs():null;
+  if(ds.dd!=null){e.stopPropagation();if(dd){dd.remove();if(dd.dataset.i===ds.dd)return}$("#ftip").style.display="none";const st=stagesOf(o)[+ds.dd];const r=t.getBoundingClientRect();const m=document.createElement("div");m.className="dd";m.id="dd";m.dataset.i=ds.dd;m.style.left=Math.min(r.left,innerWidth-300)+"px";m.style.top=(r.bottom+8)+"px";
+    m.innerHTML=`<div class="muted" style="padding:4px 8px">${esc(st.d.id+" – "+st.d.full)}</div>`+st.d.params.map((p,pi)=>{const lv=R(o.rubricId).scale.find(x=>x.k===o.ratings[p.code]);return `<button data-ddgo="${ds.dd}:${pi}"><span class="code">${p.code}</span><span style="flex:1">${esc(p.name)}</span>${lv?`<span class="pill" style="background:var(${lv.c});color:#fff">${esc(lv.label)}</span>`:""}</button>`}).join("");document.body.appendChild(m);return}
+  if(ds.ddgo){const [i,pi]=ds.ddgo.split(":").map(Number);$("#dd")&&$("#dd").remove();jumpTo(i,pi);return}
+  if(ds.stage!=null){if(S.stage===0&&+ds.stage!==0&&o) delete o._errs;S.stage=+ds.stage;save();render();return}
+  if(ds.jump){const [i,pi]=ds.jump.split(":").map(Number);jumpTo(i,pi);return}
+  if(ds.jumpcode){const st=stagesOf(o);st.forEach((s,i)=>{if(s.k==="dom"){const pi=s.d.params.findIndex(p=>p.code===ds.jumpcode);if(pi>=0)jumpTo(i,pi)}});return}
+  if(ds.otype){o.observerType=ds.otype;touch(o);render();return}
+  if(ds.dur){o.duration=ds.dur;touch(o);render();return}
+  if(ds.rate){const [c,k]=ds.rate.split(":");o.ratings[c]=o.ratings[c]===k?undefined:k;if(!o.ratings[c])delete o.ratings[c];touch(o);const y=scrollY;render();scrollTo(0,y);return}
+  if(ds.ev){const [type,c]=ds.ev.split(":");
+    if(type==="link") openModal(`<h2>Add link ${F("5")}</h2><label class="f" for="lnk">Link to evidence</label><input class="inp" id="lnk" placeholder="https://drive.google.com/…"><div class="errt" id="lnkErr" hidden>Enter a full link starting with https://</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="saveLink" data-code="${c}">Add link</button></div>`);
+    else openModal(`<h2>Add note</h2><textarea class="inp" id="nt" placeholder="What did you see?"></textarea><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" data-close>Cancel</button><button class="btn pri" data-act="saveNote" data-code="${c}">Add note</button></div>`);
+    return}
+  if(ds.rmev){const [c,i]=ds.rmev.split(":");o.evidence[c].splice(+i,1);touch(o);render();return}
+  if(ds.rmanec!=null){o.anecdotes.splice(+ds.rmanec,1);touch(o);render();return}
+  if(ds.sug){const v=$("#sug-"+ds.sug).innerHTML.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'");o[ds.sug]=v;touch(o);render();return}
+  if(ds.open){S.cur=ds.open;S.stage=0;S.page="new";save();render();return}
+  if(ds.pp){S.planParam=ds.pp;save();render();return}
+  if(ds.addplan){const sc=planSchool();S.plans.push({school:sc.id,param:S.planParam,teacher:ds.addplan,time:S.planTime});save();render();toast("Plan added for "+ds.addplan+" · "+S.planTime);return}
+  if(ds.unplan){const sc=planSchool();S.plans=S.plans.filter(p=>!(p.school===sc.id&&p.param===S.planParam&&p.teacher===ds.unplan));save();render();return}
+  if(ds.preview){const x=S.obs.find(q=>q.id===ds.preview);openModal(x.seed?`<h2>${esc(x.teacher)}</h2><p class="muted">${esc(school(x.schoolId).name)} · ${esc(x.subject)} · ${esc(x.dateStr)}</p><p>This row is sample data from the live Pending list, so there's no full report behind it in the prototype. Submit an observation from the Observer Portal to preview a complete one here.</p><div class="row" style="justify-content:flex-end"><button class="btn" data-close>Close</button></div>`:`<div class="row between"><h2>Report preview</h2><button class="btn sm" data-close>Close</button></div>${prevPage(x,R(x.rubricId))}`,true);return}
+  if(ds.accept||ds.reject){const x=S.obs.find(q=>q.id===(ds.accept||ds.reject));x.status=ds.accept?"accepted":"rejected";save();render();toast((ds.accept?"Accepted":"Rejected")+": "+x.teacher);return}
+  if(ds.settings){S.adm.settingsSchool=ds.settings;go("settings");return}
+  if(ds.teachers){const sc=school(ds.teachers);openModal(`<div class="row between"><h2>${esc(sc.name)} – teachers</h2><button class="btn sm" data-close>Close</button></div><p class="muted">${sc.teachers.length} teachers</p><div class="row">${sc.teachers.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</div>`);return}
+  if(ds.clone){cloneModal();return}
+  if(ds.stab){S.adm.settingsTab=ds.stab;save();render();return}
+  if(ds.cydel!=null){const sc=school(S.adm.settingsSchool);sc.cycles.splice(+ds.cydel,1);save();render();return}
+  if(ds.gch){const [id,g]=ds.gch.split(":");const p=school(S.adm.settingsSchool).phases.find(x=>x.id===id);p.grades=p.grades.includes(g)?p.grades.filter(x=>x!==g):[...p.grades,g];save();render();return}
+  if(ds.phsave){toast("Phase saved");return}
+  if(ds.phdel){const sc=school(S.adm.settingsSchool);sc.phases=sc.phases.filter(p=>p.id!==ds.phdel);save();render();toast("Phase deleted");return}
+  if(ds.foc){const [rid,c]=ds.foc.split(":");const sc=school(S.adm.settingsSchool);sc.focus=sc.focus||{};const f=sc.focus[rid]||[];sc.focus[rid]=f.includes(c)?f.filter(x=>x!==c):[...f,c];save();render();return}
+  if(ds.rub){S.adm.rub=ds.rub;save();render();return}
+  if(ds.anrub){S.an.rub=ds.anrub;save();render();return}
+  if(ds.anftab){S.an.ftab=ds.anftab;save();render();return}
+  if(ds.fbopen){const l=flowLessons().find(x=>x.id===ds.fbopen);const tl=flowLessons().filter(x=>x.tid===l.tid&&x.cycle===l.cycle);S.an.fbT=l.tid;S.an.fbC=l.cycle;S.an.fbN=tl.findIndex(x=>x.id===l.id)+1;S.an.ftab="fb";save();render();scrollTo(0,0);return}
+  if(ds.antab){S.an.tab=ds.antab;save();render();return}
+  const act=ds.act; if(!act) return;
+  if(act==="portal"){S.portal=S.portal==="observer"?"admin":"observer";S.page=S.portal==="observer"?"new":"pending";save();render();return}
+  if(act==="frs"){return}
+  if(act==="printfb"){window.print();return}
+  if(act==="changes"){openChanges();return}
+  if(act==="reset"){if(confirm("Clear all prototype data and start again?")){try{localStorage.removeItem(KEY)}catch(e){}S=fresh();render();toast("Demo reset")}return}
+  if(act==="newblank"){const x=newObs();S.obs.push(x);S.cur=x.id;S.stage=0;S.page="new";save();render();return}
+  if(act==="draft"){touch(o);toast("Saved as draft at "+nowStr()+". Find it under My Observations.");return}
+  if(act==="nextStage"){const st=stagesOf(o);if(S.stage===0&&!validateReg(o)){render();toast("Fill in the highlighted fields to continue.");return}S.stage=Math.min(st.length-1,S.stage+1);S.stepIdx=0;save();render();scrollTo(0,0);return}
+  if(act==="prevStage"){S.stage=Math.max(0,S.stage-1);save();render();scrollTo(0,0);return}
+  if(act==="mode1"){S.stepMode=true;S.stepIdx=0;save();render();return}
+  if(act==="modeAll"){S.stepMode=false;save();render();return}
+  if(act==="pprev"){S.stepIdx--;save();render();return}
+  if(act==="pnext"){S.stepIdx++;save();render();return}
+  if(act==="addAnec"){const v=$("#anecIn").value.trim();if(!v){$("#anecIn").focus();return}o.anecdotes.push({t:nowStr(),text:v});touch(o);render();setTimeout(()=>$("#anecIn")&&$("#anecIn").focus());return}
+  if(act==="saveLink"){const v=$("#lnk").value.trim();if(!/^https?:\/\/\S+\.\S+/.test(v)){$("#lnkErr").hidden=false;return}const c=ds.code;(o.evidence[c]=o.evidence[c]||[]).push({type:"link",val:v});touch(o);closeModal();render();toast("Link added");return}
+  if(act==="saveNote"){const v=$("#nt").value.trim();if(!v)return;const c=ds.code;(o.evidence[c]=o.evidence[c]||[]).push({type:"note",val:v});touch(o);closeModal();render();toast("Note added");return}
+  if(act==="skipRest"){const rub=R(o.rubricId);rub.domains.forEach(d=>d.params.forEach(p=>{if(!o.ratings[p.code])o.ratings[p.code]="NO"}));touch(o);render();return}
+  if(act==="submit"){o.status="submitted";o.dateStr=o.observedAt?new Date(o.observedAt).toLocaleDateString([],{dateStyle:"medium"}):"";touch(o);render();toast("Submitted. It's now in the admin's Pending Observations.");return}
+  if(act==="planAll"){const sc=planSchool();let n=0;sc.teachers.forEach(tn=>{const k=tRating(tn,S.planParam);if(k!=="O"&&k!=="VG"&&!S.plans.find(p=>p.school===sc.id&&p.param===S.planParam&&p.teacher===tn)){S.plans.push({school:sc.id,param:S.planParam,teacher:tn,time:S.planTime});n++}});save();render();toast(n?`Plans added for ${n} teachers · ${S.planTime}`:"Every teacher below target already has a plan");return}
+  if(act==="doClone"){const src=school("pes");const name=$("#clName").value.trim()||"EduBrisk UAE Demo School";const code=$("#clCode").value.trim()||"EBUAE01";const c=JSON.parse(JSON.stringify(src));Object.assign(c,{id:"ebuae",code,name,cloneOf:"pes",teachers:RANDOM_NAMES.slice(0,18)});S.schools.push(c);save();closeModal();render();toast(name+" created with randomised names");return}
+  if(act==="cyadd"){const sc=school(S.adm.settingsSchool);sc.cycles.push({id:uid(),name:"New cycle",active:false});save();render();return}
+  if(act==="phadd"){const sc=school(S.adm.settingsSchool);sc.phases.push({id:uid(),name:"New phase",order:sc.phases.length+1,grades:[]});save();render();return}
+  if(act==="phreset"){school(S.adm.settingsSchool).phases=defPhases();save();render();toast("Phases reset to defaults");return}
+});
+function planSchool(){return school(S.portal==="admin"?S.adm.settingsSchool:S.me.schoolId)}
+function jumpTo(i,pi){S.stage=i;S.stepIdx=pi;save();render();if(!S.stepMode){const o=curObs();const p=stagesOf(o)[i].d.params[pi];setTimeout(()=>{const el=document.getElementById("p-"+p.code);el&&el.scrollIntoView({behavior:"smooth",block:"start"})},10)}}
+
+document.addEventListener("change",e=>{
+  const t=e.target, ds=t.dataset;
+  if(ds.act==="frs"){S.showFrs=t.checked;save();document.body.classList.toggle("showfrs",S.showFrs);return}
+  if(ds.f && S.page==="new"){const o=curObs();o[ds.f]=t.value;
+    if(ds.f==="schoolId"){const sc=school(t.value);o.teacher="";o.subject="";o.rubricId=sc.defaultRubric;o.cycleId=(sc.cycles.find(c=>c.active)||sc.cycles[0]||{}).id||"";o.phaseId=""}
+    if(ds.f==="rubricId"&&Object.keys(o.ratings).length){o.ratings={};toast("Rubric changed, so ratings were cleared")}
+    if(ds.f==="teacher"&&!t.value)o.subject="";
+    if(ds.f==="grade"&&t.value){const sc=school(o.schoolId);const ph=sc.phases.filter(p=>p.grades.includes(t.value)&&p.grades.length<GRADES.length).sort((a,b)=>a.order-b.order)[0];if(ph)o.phaseId=ph.id}
+    if(o._errs)delete o._errs[ds.f];
+    touch(o); if(["schoolId","teacher","rubricId","grade","cycleId","phaseId","observedAt"].includes(ds.f)) render(); return}
+  if(ds.pend!=null){S.adm.pendSchool=t.value;save();render();return}
+  if(ds.setschool!=null){S.adm.settingsSchool=t.value;save();render();return}
+  if(ds.plantime!=null){S.planTime=t.value;save();render();return}
+  if(ds.fflt){S.an[ds.fflt]=t.value;save();render();return}
+  if(ds.fb){S.an[ds.fb]=ds.fb==="fbN"?+t.value:t.value;if(ds.fb==="fbT"){S.an.fbC=null;S.an.fbN=1}if(ds.fb==="fbC")S.an.fbN=1;save();render();return}
+  if(ds.an){if(ds.an!=="phase")S.an[ds.an]=t.value;save();render();return}
+  if(ds.cyact!=null){const sc=school(S.adm.settingsSchool);sc.cycles.forEach((c,i)=>c.active=i===+ds.cyact);save();toast("Current cycle updated");return}
+  if(ds.cyname!=null){school(S.adm.settingsSchool).cycles[+ds.cyname].name=t.value;save();return}
+  if(ds.phname){school(S.adm.settingsSchool).phases.find(p=>p.id===ds.phname).name=t.value;save();return}
+  if(ds.phord){school(S.adm.settingsSchool).phases.find(p=>p.id===ds.phord).order=+t.value||1;save();render();return}
+  if(ds.rubon){const sc=school(S.adm.settingsSchool);if(t.checked)sc.rubrics.push(ds.rubon);else{if(sc.rubrics.length===1){t.checked=true;toast("A school needs at least one rubric");return}sc.rubrics=sc.rubrics.filter(r=>r!==ds.rubon);if(sc.defaultRubric===ds.rubon)sc.defaultRubric=sc.rubrics[0]}save();render();return}
+  if(ds.rubdef){school(S.adm.settingsSchool).defaultRubric=ds.rubdef;save();return}
+  if(ds.focrub){S.adm.focusRubric=t.value;save();render();return}
+  if(ds.file){const f=t.files[0];if(!f)return;const o=curObs();(o.evidence[ds.file]=o.evidence[ds.file]||[]).push({type:"file",val:f.name});touch(o);render();toast("Attached "+f.name);return}
+});
+document.addEventListener("input",e=>{
+  const t=e.target, ds=t.dataset;
+  if(S.page!=="new")return; const o=curObs();
+  if(ds.cmt){o.comments[ds.cmt]=t.value;touch(o);return}
+  if(ds.f&&["observerName","section","topic","duration","www","ebi"].includes(ds.f)){o[ds.f]=t.value;touch(o)}
+});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches(".step[role=button]")){e.preventDefault();e.target.click()}if(e.key==="Escape"){closeModal();const d=$("#dd");d&&d.remove()}});
+window.addEventListener("resize",()=>{const t=$("#top");t&&document.documentElement.style.setProperty("--toph",t.offsetHeight+"px")});
+function tipShow(el){const tp=el.querySelector(":scope>.tip");const f=$("#ftip");if(!tp){f.style.display="none";return}f.textContent=tp.textContent;f.style.display="block";const r=el.getBoundingClientRect();const w=f.offsetWidth;f.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left+r.width/2-w/2))+"px";f.style.top=(r.bottom+8)+"px"}
+document.addEventListener("mouseover",e=>{const el=e.target.closest(".dot,.step");if(el)tipShow(el);else $("#ftip").style.display="none"});
+document.addEventListener("focusin",e=>{const el=e.target.closest(".dot,.step");if(el)tipShow(el)});
+document.addEventListener("focusout",()=>{$("#ftip").style.display="none"});
+window.addEventListener("scroll",()=>{$("#ftip").style.display="none"},{passive:true});
+render();
+
+</script>
+</body>
+</html>
