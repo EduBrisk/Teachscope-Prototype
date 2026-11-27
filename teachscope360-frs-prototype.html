@@ -165,7 +165,7 @@ body.showfrs .frsbox{box-shadow:0 0 0 2px var(--frs);border-radius:8px}
 .drawer{position:fixed;right:0;top:0;bottom:0;width:min(440px,100vw);background:var(--surface);border-left:1px solid var(--line);z-index:85;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:-10px 0 30px rgba(0,0,0,.12)}
 .chg{padding:10px 0;border-bottom:1px solid var(--line)}
 .chg .k{display:inline-block;min-width:30px;background:var(--frs);color:#fff;border-radius:4px;font-size:11px;font-weight:700;text-align:center;padding:1px 4px;margin-right:8px}
-@media print{.top,.band,.tabs,.seg,.frs,[data-fb],.btn,label.f{display:none!important}body *{visibility:hidden}#fbReport,#fbReport *{visibility:visible}#fbReport{position:absolute;left:0;top:0;width:100%;border:0}}
+@media print{.top,.band,.tabs,.seg,.frs,[data-fb],.btn{display:none!important}textarea.inp,input.inp{border:0;resize:none}body *{visibility:hidden}#fbReport,#fbReport *{visibility:visible}#fbReport{position:absolute;left:0;top:0;width:100%;border:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -266,7 +266,8 @@ const defCycles = () => [
  {id:"c1",name:"AY 2026-27 - Cycle 1 - Apr-June",active:false},
  {id:"c2",name:"AY 2026-27 - Cycle 2 - Jul - Sep",active:false},
  {id:"c3",name:"AY 2026-27 - Cycle 3 - Oct '26 -Jan '27",active:true}];
-const SUBJECTS = ["English","Mathematics","Science","Social Studies","Arabic","Islamic Education","Moral, Social and Cultural Studies","Hindi","Computer Science","Commerce","Physical Education"];
+const SUBJECTS = ["English","Mathematics","Science","Social Studies","Arabic","Islamic Education","Moral, Social and Cultural Studies","Hindi","Computer Science","Commerce","Physical Education","Literacy (KG)","Numeracy (KG)","Understanding the World (KG)"];
+const DESIGNATIONS = ["Principal","Vice Principal","Head of Teaching and Learning","Head of Section / Coordinator","Head of Department / Subject Lead","SLT member","Teacher (peer)","External reviewer"];
 const MAYOOR_TEACHERS = DATA.heat.all.map(r=>r[0]);
 const RANDOM_NAMES = ["Aarav Menon","Leena Joseph","Farah Haddad","Rohan Pillai","Meera Iyer","Omar Saeed","Nadia Rahman","Karthik Rao","Sara Thomas","Yusuf Ali","Priya Nair","Hana Qureshi","Vikram Shetty","Layla Mansour","Anil Kurian","Zoya Siddiqui","Deepa Varghese","Imran Sheikh","Neha Kapoor","Tariq Aziz","Riya Mathew","Kabir Das","Maryam Farooq","Arjun Bose"];
 
@@ -404,6 +405,7 @@ function regPage(o){
    <div class="seg" role="radiogroup">${types.map(t=>`<button class="${o.observerType===t?"on":""}" data-otype="${t}" role="radio" aria-checked="${o.observerType===t}">${t}</button>`).join("")}</div></div>
   <div class="grid2">
    <div><label class="f">Observer name</label><input class="inp" data-f="observerName" value="${esc(o.observerName)}"></div>
+   <div><label class="f">Observer designation</label>${sel("designation",DESIGNATIONS.map(t=>[t,t]),o.designation||"","Select designation")}<div class="hint">From the toolkit's Settings sheet; printed as "Observer role" on the feedback report.</div></div>
    <div><label class="f">School <span class="req">*</span> ${F("1B","School appears by default from the observer's account")}</label>${S.portal==="admin"?sel("schoolId",S.schools.map(s=>[s.id,s.name]),o.schoolId,"Select school"):`<input class="inp" value="${esc(sc.name)}" disabled><div class="hint">Set from your account. Admins can pick any school.</div>`}</div>
    <div><label class="f">Teacher <span class="req">*</span></label>${sel("teacher",sc.teachers.map(t=>[t,t]),o.teacher,"Select teacher")}</div>
    <div><label class="f">Subject</label>${sel("subject",SUBJECTS.map(t=>[t,t]),o.subject,o.teacher?"Select subject":"Select a teacher first",!o.teacher)}</div>
@@ -412,7 +414,7 @@ function regPage(o){
    <div><label class="f">Grade</label>${sel("grade",GRADES.map(g=>[g,g]),o.grade,"Select grade")}<div class="hint">Picking a grade fills in its phase.</div></div>
    <div><label class="f">Phase <span class="req">*</span> ${F("11","Phases defined per school like iAspire's phase definer")}</label>${sel("phaseId",sc.phases.slice().sort((a,b)=>a.order-b.order).map(p=>[p.id,p.name+" ("+summGrades(p.grades)+")"]),o.phaseId,"Select phase")}</div>
    <div><label class="f">Section</label><input class="inp" data-f="section" placeholder="e.g. A" value="${esc(o.section)}"></div>
-   <div><label class="f">Topic</label><input class="inp" data-f="topic" placeholder="e.g. Fractions" value="${esc(o.topic)}"></div>
+   <div><label class="f">Topic & learning objective</label><input class="inp" data-f="topic" placeholder="e.g. Fractions – compare fractions with unlike denominators" value="${esc(o.topic)}"></div>
    <div><label class="f">Observed at <span class="req">*</span></label><input class="inp ${errs.observedAt?"err":""}" type="datetime-local" data-f="observedAt" value="${esc(o.observedAt)}">${errs.observedAt?`<div class="errt">${errs.observedAt}</div>`:""}</div>
    <div><label class="f">Observation duration ${F("1E","Duration as free text")}</label><input class="inp" data-f="duration" placeholder="e.g. 90 min, double period" value="${esc(o.duration)}">
     <div class="row" style="margin-top:6px">${["35 min","45 min","Double period","Full lesson"].map(x=>`<button class="chip" data-dur="${x}">${x}</button>`).join("")}</div></div>
@@ -467,7 +469,7 @@ function anecPage(o,rub){
 function prevPage(o,rub){
   const sc=school(o.schoolId); const cy=sc.cycles.find(c=>c.id===o.cycleId); const ph=sc.phases.find(p=>p.id===o.phaseId);
   const p=obsScore(o);
-  const kv=[["Teacher",o.teacher],["School",sc.name],["Subject",o.subject],["Grade / section",[o.grade,o.section].filter(Boolean).join(" ")],["Topic",o.topic],["Observed at",o.observedAt?o.observedAt.replace("T"," "):""],["Duration",o.duration],["Cycle",cy&&cy.name],["Phase",ph&&ph.name],["Observer",o.observerName+" ("+o.observerType+")"],["Rubric",rub.name]];
+  const kv=[["Teacher",o.teacher],["School",sc.name],["Subject",o.subject],["Grade / section",[o.grade,o.section].filter(Boolean).join(" ")],["Topic",o.topic],["Observed at",o.observedAt?o.observedAt.replace("T"," "):""],["Duration",o.duration],["Cycle",cy&&cy.name],["Phase",ph&&ph.name],["Observer",o.observerName+" ("+o.observerType+(o.designation?", "+o.designation:"")+")"],["Rubric",rub.name]];
   return `<div class="stack"><div class="card"><div class="row between"><h2>Lesson details</h2><button class="btn sm" data-stage="0">Edit details</button></div>
    <div class="grid2" style="margin-top:8px">${kv.map(([k,v])=>`<div><div class="muted">${k}</div><div>${v?esc(v):`<span class="muted">Not given</span>`}</div></div>`).join("")}</div></div>
    <div class="card"><div class="row between"><h2>Scores</h2><div style="font-size:20px;font-weight:700">${scoreLabel(o)}</div></div>
@@ -636,7 +638,7 @@ function flowLessons(){
   const base=DATA.flowObs.map((x,i)=>({...x,id:"x"+i,src:"Toolkit sample"}));
   const live=S.obs.filter(o=>o.rubricId==="flow"&&(o.status==="submitted"||o.status==="accepted")).map(o=>{
     const sc=school(o.schoolId);const s=codes.map(p=>{const k=o.ratings[p.code];return k==null||k==="NO"?null:+k});
-    return {id:o.id,cycle:(sc.cycles.find(c=>c.id===o.cycleId)||{}).name||"",date:o.observedAt?new Date(o.observedAt).toLocaleDateString([],{dateStyle:"medium"}):"",tid:o.teacher,tname:o.teacher,subject:o.subject||"—",phase:(sc.phases.find(p=>p.id===o.phaseId)||{}).name||"—",grade:[o.grade,o.section].join(" "),observer:o.observerName,role:o.observerType,topic:o.topic,s,www:o.www,ebi:o.ebi,src:"Submitted in prototype"}});
+    return {id:o.id,cycle:(sc.cycles.find(c=>c.id===o.cycleId)||{}).name||"",date:o.observedAt?new Date(o.observedAt).toLocaleDateString([],{dateStyle:"medium"}):"",tid:o.teacher,tname:o.teacher,subject:o.subject||"—",phase:(sc.phases.find(p=>p.id===o.phaseId)||{}).name||"—",grade:[o.grade,o.section].join(" "),observer:o.observerName,role:o.designation||o.observerType,topic:o.topic,s,www:o.www,ebi:o.ebi,src:"Submitted in prototype"}});
   return base.concat(live).map(l=>{const v=l.s.filter(x=>x!=null);l.avg=v.length?v.reduce((a,b)=>a+b,0)/v.length:null;return l}).filter(l=>l.avg!=null);
 }
 const fmt2 = v => v==null?"—":v.toFixed(2);
@@ -666,7 +668,7 @@ function pFlowDash(){
   return filters+`<div class="stack">
   <div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">${kpi.map(([l,n,s])=>`<div class="card stat"><div class="muted">${l}</div><div class="n">${n}</div><div class="muted">${s}</div></div>`).join("")}</div>
   <div class="grid2">
-   <div class="card"><h2>Overall rating distribution</h2><table><thead><tr><th>Rating</th><th>Lessons</th><th>%</th><th>Share</th></tr></thead><tbody>${bands.map((b,i)=>`<tr><td>${b}</td><td>${dist[i]}</td><td>${Math.round(dist[i]/L.length*100)}%</td><td><div class="bar" style="min-width:120px"><span style="width:${dist[i]/L.length*100}%;background:var(${bc[i]})"></span></div></td></tr>`).join("")}</tbody></table></div>
+   <div class="card"><h2>Overall rating distribution</h2><table><thead><tr><th>Rating</th><th>Lessons</th><th>%</th><th>Share</th></tr></thead><tbody>${bands.map((b,i)=>`<tr><td>${b}</td><td>${dist[i]}</td><td>${Math.round(dist[i]/L.length*100)}%</td><td><div class="bar" style="min-width:120px"><span style="width:${dist[i]/L.length*100}%;background:var(${bc[i]})"></span></div></td></tr>`).join("")}<tr><td><b>Total</b></td><td><b>${L.length}</b></td><td>100%</td><td></td></tr></tbody></table></div>
    <div class="card"><h2>Average score by lesson stage</h2><p class="muted" style="margin:0 0 6px">In order of the lesson.</p><table><tbody>${stageAvg.map(x=>`<tr><td>${esc(x.d.full)}</td><td>${fmt2(x.v)}</td><td>${fpill(x.v)}</td><td>${barRow(x.v,5)}</td></tr>`).join("")}</tbody></table></div>
   </div>
   <div class="grid2">
@@ -678,6 +680,7 @@ function pFlowDash(){
   <p class="muted">Each breakdown respects the other filters. Source: the Lesson Observation Toolkit's sample lessons (DEMO-001 to DEMO-012), plus any UAE Lesson Flow observations submitted in this prototype.</p></div>`;
 }
 
+function fbn(id){S.fbNotes=S.fbNotes||{};return S.fbNotes[id]||{targets:"",cpd:"",review:""}}
 function pFlowFeedback(){
   const a=S.an; const all=flowLessons(); const codes=FCODES(); const rub=FR();
   const teachers=[...new Map(all.map(l=>[l.tid,l.tname])).entries()];
@@ -698,12 +701,21 @@ function pFlowFeedback(){
    <div class="row between"><div><h2 style="font-size:20px">Lesson Observation – Individual Feedback Report</h2><div class="muted">UAE School Inspection Framework: PS1.3, 3.1.1–3.1.5, 3.2.4, 3.2.5</div></div><div style="text-align:right"><div style="font-size:24px;font-weight:700">${fmt2(l.avg)} / 5</div>${fpill(l.avg)}</div></div>
    <div class="grid2">${[["Teacher",l.tname],["Teacher ID",l.tid],["Subject",l.subject],["Grade & section",l.grade],["Observer",l.observer],["Observer role",l.role],["Date of observation",l.date],["Cycle",l.cycle],["Topic & learning objective",l.topic]].map(([k,v])=>`<div><div class="muted">${k}</div><div>${esc(v||"—")}</div></div>`).join("")}</div>
    ${pAvg!=null?`<div class="notice">Other cycles for this teacher averaged ${fmt2(pAvg)} (${flowBand(pAvg).l}). This lesson is ${l.avg>=pAvg?"up":"down"} ${Math.abs(l.avg-pAvg).toFixed(2)}.</div>`:""}
-   <div class="tw"><table><thead><tr><th>Stage</th><th>Code</th><th>Criterion</th><th>Score</th><th>Rating</th></tr></thead><tbody>${rub.domains.map(d=>d.params.map((p,j)=>{const v=l.s[codes.indexOf(p)];return `<tr><td>${j===0?esc(d.full):""}</td><td>${p.code}</td><td>${esc(p.name)}</td><td>${v==null?"—":v}</td><td>${v==null?`<span class="muted">Not observed/skipped</span>`:fpill(v)}</td></tr>`}).join("")).join("")}</tbody></table></div>
+   <div class="grid2">
+    <div class="tw"><h3>Performance by lesson stage</h3><table><thead><tr><th>Stage</th><th>Score</th><th>Rating</th></tr></thead><tbody>${rub.domains.map(d=>{const v=mean(d.params.map(p=>l.s[codes.indexOf(p)]));return `<tr><td>${esc(d.full)}</td><td>${fmt2(v)}</td><td>${fpill(v)}</td></tr>`}).join("")}</tbody></table></div>
+    <div class="tw"><h3>Performance against the UAE School Inspection Framework</h3><table><thead><tr><th>Ref</th><th>Element</th><th>Score</th><th>Rating</th></tr></thead><tbody>${Object.keys(DATA.fw).map(k=>{const v=mean(codes.map((p,i)=>p.fw===k?l.s[i]:null));return `<tr><td>${k}</td><td>${esc(DATA.fw[k].replace(/^PS1\.3 Learning skills – /,""))}</td><td>${fmt2(v)}</td><td>${fpill(v)}</td></tr>`}).join("")}</tbody></table></div>
+   </div>
+   <div class="tw"><h3>Criteria scorecard (in order of the lesson)</h3><table><thead><tr><th>Stage</th><th>Code</th><th>Criterion</th><th>Ref</th><th>Score</th><th>Level</th></tr></thead><tbody>${rub.domains.map(d=>d.params.map((p,j)=>{const v=l.s[codes.indexOf(p)];return `<tr><td>${j===0?esc(d.full):""}</td><td>${p.code}</td><td>${esc(p.name)}</td><td>${esc(p.fw)}</td><td>${v==null?"—":v}</td><td>${v==null?`<span class="muted">Not observed/skipped</span>`:fpill(v)}</td></tr>`}).join("")).join("")}</tbody></table></div>
    <div class="grid2">
     <div><h3>What went well</h3>${top.map(x=>`<p style="margin:6px 0"><b>${esc(x.p.name)} (${x.v})</b><br>${esc(x.p.lv[x.v])}</p>`).join("")}</div>
     <div><h3>Even better if</h3>${low.map(x=>`<p style="margin:6px 0"><b>${esc(x.p.name)} (${x.v} → ${Math.min(5,x.v+1)})</b><br>${esc(x.p.lv[Math.min(5,x.v+1)])}</p>`).join("")}</div>
    </div>
    ${l.www||l.ebi?`<div class="grid2"><div><h3>Observer's comments – what went well</h3><p style="white-space:pre-line">${esc(l.www)}</p></div><div><h3>Observer's comments – even better if</h3><p style="white-space:pre-line">${esc(l.ebi)}</p></div></div>`:""}
+   <div><h3>Agreed actions and follow-up</h3><div class="grid2">
+    <div><label class="f">Agreed targets</label><textarea class="inp" data-fbn="targets:${l.id}" placeholder="What the teacher will work on">${esc(fbn(l.id).targets)}</textarea></div>
+    <div><label class="f">Support / CPD</label><textarea class="inp" data-fbn="cpd:${l.id}" placeholder="Training, coaching or peer observation offered">${esc(fbn(l.id).cpd)}</textarea></div>
+    <div><label class="f">Review date</label><input class="inp" type="date" data-fbn="review:${l.id}" value="${esc(fbn(l.id).review)}"></div></div></div>
+   <div class="grid2" style="margin-top:8px"><div><div class="muted">Observer signature / date</div><div style="border-bottom:1px solid var(--line2);height:34px"></div></div><div><div class="muted">Teacher signature / date</div><div style="border-bottom:1px solid var(--line2);height:34px"></div></div></div>
    <p class="muted">What went well = the two highest-scoring criteria. Even better if = the two lowest, worded from the next rubric level up. Same rules as the workbook's Feedback sheet.</p>
   </div>`;
 }
@@ -824,6 +836,7 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("input",e=>{
   const t=e.target, ds=t.dataset;
+  if(ds.fbn){const [k,id]=ds.fbn.split(":");S.fbNotes=S.fbNotes||{};S.fbNotes[id]={...fbn(id),[k]:t.value};save();return}
   if(S.page!=="new")return; const o=curObs();
   if(ds.cmt){o.comments[ds.cmt]=t.value;touch(o);return}
   if(ds.f&&["observerName","section","topic","duration","www","ebi"].includes(ds.f)){o[ds.f]=t.value;touch(o)}
